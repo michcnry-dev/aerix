@@ -170,9 +170,11 @@ public class LicenseTests : IDisposable
     }
 
     [Fact]
-    public void StoreNotConfigured_IsNotOnSale_AndVerifierSaysSo()
+    public void Store_IsOnSale_WithAnHttpsGumroadLink_AndAnEmptyProductIdIsNeverValid()
     {
-        Assert.False(ProStore.IsOnSale);
+        Assert.True(ProStore.IsOnSale);
+        Assert.StartsWith("https://", ProStore.BuyUrl);
+        Assert.Contains("gumroad.com/l/", ProStore.BuyUrl);
         var r = new GumroadLicenseVerifier("").VerifyAsync("KEY", true).Result;
         Assert.NotEqual(LicenseCheckOutcome.Valid, r.Outcome);
     }

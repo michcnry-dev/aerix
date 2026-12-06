@@ -18,7 +18,7 @@ public static class ProStore
     /// Public product page, e.g. https://name.gumroad.com/l/aerix-pro. Left empty until the product is
     /// published: while it's empty AERIX says "coming soon" and shows no Buy button or key box.
     /// </summary>
-    public const string BuyUrl = "";
+    public const string BuyUrl = "https://michcraft7.gumroad.com/l/aerix-pro";
 
     public static bool IsOnSale => GumroadProductId.Length > 0 && BuyUrl.Length > 0;
 }
