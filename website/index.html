@@ -11,6 +11,15 @@
   <meta name="theme-color" content="#061418">
   <link rel="icon" href="assets/favicon.ico">
   <link rel="stylesheet" href="styles.css">
+  <script>
+    // Hide sections until motion.js reveals them, unless the visitor asked for less motion.
+    // Safety net: if motion.js never runs, everything is shown after 3 seconds.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('motion');
+      setTimeout(function () { if (!window.aerixMotion) document.documentElement.classList.remove('motion'); }, 3000);
+    }
+  </script>
+  <script src="motion.js" defer></script>
 </head>
 <body>
 

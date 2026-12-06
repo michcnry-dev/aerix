@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:Aerix.App.Controls">
 
     <!--
         AERIX control styles. Every colour is a DynamicResource so the light/dark palette
@@ -470,6 +471,12 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <!-- ============================================================ ScrollViewer -->
+    <!-- Every scroll area glides on the mouse wheel (Controls/SmoothScroll.cs). -->
+    <Style TargetType="ScrollViewer">
+        <Setter Property="c:SmoothScroll.IsEnabled" Value="True" />
     </Style>
 
     <!-- ============================================================ ScrollBar -->
