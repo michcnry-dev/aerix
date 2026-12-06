@@ -80,7 +80,7 @@
                                        Margin="8,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="v0.1 · Free" Style="{StaticResource CaptionText}" Margin="8,12,0,0" />
+                    <TextBlock Text="{Binding EditionText}" Style="{StaticResource CaptionText}" Margin="8,12,0,0" />
                 </StackPanel>
             </Grid>
 

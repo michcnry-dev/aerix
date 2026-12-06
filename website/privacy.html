@@ -26,7 +26,7 @@
 <main class="wrap doc">
   <div class="overline">Privacy</div>
   <h1>AERIX doesn't collect your data</h1>
-  <p class="updated">Last updated 6 December 2026 · applies to AERIX 0.1</p>
+  <p class="updated">Last updated 7 December 2026 · applies to AERIX 0.1 and later</p>
 
   <p>AERIX has no accounts, no ads and no analytics. It doesn't send information about you or your PC anywhere.
      This page lists everything it stores and every network request it makes, so you can check for yourself.</p>
@@ -39,6 +39,7 @@
     <tr><td><code>backups.json</code></td><td>The original value of each setting AERIX changed, so it can be put back, plus a history of changes.</td></tr>
     <tr><td><code>logs\</code></td><td>A diagnostic log of what AERIX did, kept on your PC to help find problems.</td></tr>
     <tr><td><code>RegistryBackups\</code></td><td>Registry backups, only if you create them in Maintenance.</td></tr>
+    <tr><td><code>license.json</code>, <code>pro\</code></td><td>Only if you buy AERIX Pro: your license key, when it was last checked, and the Pro add-on.</td></tr>
   </table>
   <p>Uninstalling AERIX keeps this folder, because the backups are needed to undo changes. You can delete it yourself at any time.</p>
 
@@ -49,7 +50,9 @@
     <tr><td>Network tab live monitor, and a game tab while it's open</td><td>Standard ping packets, to measure ping, jitter and packet loss</td><td>1.1.1.1 (Cloudflare), or your own router if you choose it</td></tr>
     <tr><td>DNS speed test, when you start it</td><td>A few DNS lookups for a test name</td><td>Cloudflare, Google and Quad9 public DNS</td></tr>
     <tr><td>Network tab name lookup test, when you start it</td><td>One DNS lookup for the name you type</td><td>Your current DNS server</td></tr>
+    <tr><td>Only with AERIX Pro: when you enter a license key, then about once a week</td><td>Your license key and the AERIX Pro product ID, to check the purchase is valid and wasn't refunded</td><td>Gumroad (api.gumroad.com), the store that sells AERIX Pro</td></tr>
   </table>
+  <p>The free version never contacts Gumroad. Buying AERIX Pro happens on Gumroad's website, under <a href="https://gumroad.com/privacy">Gumroad's privacy policy</a>; AERIX never sees your payment details.</p>
   <p>Buttons such as "NVIDIA drivers" or "Windows Settings" open a page in your browser or in Windows. AERIX itself sends nothing there.</p>
 
   <h2>This website</h2>

@@ -22,6 +22,79 @@
                 </Grid>
             </Border>
 
+            <!-- AERIX Pro -->
+            <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding ProHeadline}" Style="{StaticResource SectionTitleText}" />
+                                <Border Style="{StaticResource AccentPill}" VerticalAlignment="Center"
+                                        Visibility="{Binding IsPro, Converter={StaticResource BoolToVisibility}}">
+                                    <TextBlock Text="Pro" />
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="{Binding ProDetail}" Style="{StaticResource CaptionText}" Margin="0,4,0,0"
+                                       TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0">
+                            <Button Content="Get AERIX Pro · $4.99" Style="{StaticResource PrimaryButton}" Command="{Binding BuyProCommand}"
+                                    Visibility="{Binding ShowKeyEntry, Converter={StaticResource BoolToVisibility}}" />
+                            <Button Content="Restart AERIX" Style="{StaticResource PrimaryButton}" Command="{Binding RestartCommand}"
+                                    Visibility="{Binding ShowRestart, Converter={StaticResource BoolToVisibility}}" />
+                            <Button Content="Open Gumroad library" Style="{StaticResource GlassButton}" Command="{Binding OpenLibraryCommand}"
+                                    Visibility="{Binding ShowLibraryLink, Converter={StaticResource BoolToVisibility}}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Enter a key -->
+                    <StackPanel Margin="0,16,0,0" Visibility="{Binding ShowKeyEntry, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="Already bought it? Paste the license key from your Gumroad receipt." Style="{StaticResource CaptionText}" />
+                        <Grid Margin="0,8,0,0" MaxWidth="640" HorizontalAlignment="Left">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" MinWidth="320" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Style="{StaticResource GlassTextBox}" FontFamily="Consolas"
+                                     Text="{Binding LicenseKeyInput, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="License key" />
+                            <Button Grid.Column="1" Content="Activate" Style="{StaticResource GlassButton}" Margin="10,0,0,0"
+                                    Command="{Binding ActivateCommand}" />
+                        </Grid>
+                        <TextBlock Text="{Binding ActivationMessage}" Style="{StaticResource CaptionText}" Margin="0,8,0,0"
+                                   Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap"
+                                   Visibility="{Binding ActivationMessage, Converter={StaticResource NullToVisibility}}" />
+                        <TextBlock Style="{StaticResource CaptionText}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                   Text="AERIX sends only the key to Gumroad to check it: when you activate, and about once a week after that." />
+                    </StackPanel>
+
+                    <!-- Pro: accent colour -->
+                    <Border BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,1,0,0" Padding="0,16,0,0" Margin="0,16,0,0"
+                            Visibility="{Binding IsPro, Converter={StaticResource BoolToVisibility}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Accent colour" Style="{StaticResource ItemTitleText}" FontSize="13.5" />
+                                <TextBlock Text="Changes the colour of buttons, switches and highlights." Style="{StaticResource CaptionText}" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <ListBox Grid.Column="1" Style="{StaticResource Segmented}" ItemsSource="{Binding AccentThemes}"
+                                     SelectedItem="{Binding SelectedAccent}" DisplayMemberPath="Name" AutomationProperties.Name="Accent colour" />
+                        </Grid>
+                    </Border>
+
+                    <Button Content="Remove license from this PC" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,14,0,0"
+                            Command="{Binding RemoveKeyCommand}"
+                            Visibility="{Binding ShowRemoveKey, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+            </Border>
+
             <!-- Startup -->
             <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
                 <Grid>

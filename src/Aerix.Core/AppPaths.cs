@@ -21,6 +21,12 @@ public static class AppPaths
     /// <summary>Original-value backups and the change history.</summary>
     public static string BackupFile => Path.Combine(DataDirectory, "backups.json");
 
+    /// <summary>The AERIX Pro license key and when it was last checked.</summary>
+    public static string LicenseFile => Path.Combine(DataDirectory, "license.json");
+
+    /// <summary>Where the AERIX Pro add-on installs its files (see <see cref="Pro.ProLoader"/>).</summary>
+    public static string ProDirectory => Path.Combine(DataDirectory, "pro");
+
     /// <summary>
     /// Redirects all storage to another folder. Intended for automated tests so they never
     /// touch the real user data.

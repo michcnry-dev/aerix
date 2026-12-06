@@ -11,3 +11,7 @@ backups/
 design/
 .claude/
 *.log
+
+# AERIX Pro add-on: closed source, kept in its own private repository.
+# Leading slash: only the top-level folder, not src/Aerix.Core/Pro (the public add-on contract).
+/pro/

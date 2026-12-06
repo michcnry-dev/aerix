@@ -32,6 +32,8 @@ public partial class App : Application
         };
 
         var services = AppServices.Create();
+        if (services.IsPro && services.Settings.Current.AccentTheme is { } accentId)
+            services.Theme.ApplyAccent(services.ProModule!.AccentThemes.FirstOrDefault(t => t.Id == accentId));
         services.Theme.Apply(services.Settings.Current.Theme);
 
         _shell = new MainViewModel(services);

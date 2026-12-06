@@ -73,8 +73,62 @@ public sealed class ThemeService
             merged.Insert(0, palette);
 
         IsDark = dark;
+        ApplyAccentResources();
         foreach (var w in _windows) SetDarkTitleMode(w, dark);
         ThemeChanged?.Invoke();
+    }
+
+    // ------------------------------------------------------------------ AERIX Pro accent themes
+
+    private const string AccentMarkerKey = "AerixAccentOverride";
+    private Aerix.Core.Pro.AccentTheme? _accent;
+
+    /// <summary>The AERIX Pro accent in use, or null for the standard aqua.</summary>
+    public Aerix.Core.Pro.AccentTheme? Accent => _accent;
+
+    /// <summary>Switches the accent colour (null = standard aqua). Works in light and dark mode.</summary>
+    public void ApplyAccent(Aerix.Core.Pro.AccentTheme? accent)
+    {
+        _accent = accent;
+        if (_applied) ApplyAccentResources();
+    }
+
+    /// <summary>
+    /// Overrides the palette's accent keys with a dictionary added after it (later merged
+    /// dictionaries win). Every usage is a DynamicResource, so the whole UI updates at once.
+    /// </summary>
+    private void ApplyAccentResources()
+    {
+        var merged = Application.Current.Resources.MergedDictionaries;
+        for (var i = merged.Count - 1; i >= 0; i--)
+            if (merged[i].Contains(AccentMarkerKey)) merged.RemoveAt(i);
+        if (_accent == null) return;
+
+        try
+        {
+            var main = Parse(_accent.Accent);
+            var light = Parse(_accent.AccentLight);
+            var deep = Parse(_accent.AccentDeep);
+
+            var d = new ResourceDictionary { [AccentMarkerKey] = true };
+            d["AccentColor"] = main;
+            d["AccentBrush"] = Frozen(new SolidColorBrush(main));
+            d["AccentTextBrush"] = Frozen(new SolidColorBrush(IsDark ? light : deep));
+            d["AccentSoftBrush"] = Frozen(new SolidColorBrush(Color.FromArgb(IsDark ? (byte)0x26 : (byte)0x1A, main.R, main.G, main.B)));
+            var gradient = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
+            gradient.GradientStops.Add(new GradientStop(IsDark ? light : main, 0));
+            gradient.GradientStops.Add(new GradientStop(IsDark ? main : deep, 1));
+            d["AccentGradientBrush"] = Frozen(gradient);
+            d["TextOnAccentBrush"] = Frozen(new SolidColorBrush(IsDark ? Color.FromRgb(0x0B, 0x14, 0x18) : Colors.White));
+            merged.Add(d);
+        }
+        catch (Exception ex) when (ex is FormatException or NotSupportedException)
+        {
+            Log.Warning($"Accent theme '{_accent.Id}' has an invalid colour.", ex);
+        }
+
+        static Color Parse(string hex) => (Color)ColorConverter.ConvertFromString(hex);
+        static T Frozen<T>(T f) where T : Freezable { f.Freeze(); return f; }
     }
 
     /// <summary>

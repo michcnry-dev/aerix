@@ -24,6 +24,9 @@ public sealed class AppSettings
 
     /// <summary>Optimization profile chosen on Home ("balanced", "competitive", ... or "custom").</summary>
     public string? OptimizeProfile { get; set; }
+
+    /// <summary>AERIX Pro accent theme id; null = the standard aqua.</summary>
+    public string? AccentTheme { get; set; }
 }
 
 /// <summary>Loads and saves <see cref="AppSettings"/> to <see cref="AppPaths.SettingsFile"/>.</summary>

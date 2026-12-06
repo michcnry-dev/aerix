@@ -22,7 +22,12 @@ public sealed class MainViewModel : ObservableObject, INavigator
         CurrentPage = Pages[0];
         services.Navigator = this;
         ElevationText = services.IsElevated ? "Running as administrator" : "Running as standard user";
+        var version = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
+        EditionText = $"v{version?.Major ?? 0}.{version?.Minor ?? 1} · {(services.IsPro ? "Pro" : "Free")}";
     }
+
+    /// <summary>Sidebar footer: version and edition, e.g. "v0.1 · Free".</summary>
+    public string EditionText { get; }
 
     public ObservableCollection<PageViewModel> Pages { get; }
 

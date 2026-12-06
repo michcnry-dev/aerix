@@ -22,7 +22,24 @@ public sealed class AppServices
     private AppServices()
     {
         Backups = new BackupStore();
-        Tweaks = new TweakEngine(TweakCatalog.CreateDefault(), Backups);
+
+        // AERIX Pro: the add-on is only loaded with a valid license. Without it, AERIX is exactly the free app.
+        License = new Aerix.Core.Licensing.LicenseService();
+        if (License.IsActive) ProModule = Aerix.Core.Pro.ProLoader.TryLoad(AppContext.BaseDirectory);
+        ProInstalled = Aerix.Core.Pro.ProLoader.FindAssembly(AppContext.BaseDirectory) != null;
+        _ = Task.Run(async () =>
+        {
+            try { await License.RefreshIfDueAsync(); }
+            catch (Exception ex) { Aerix.Core.Logging.Log.Warning("Checking the AERIX Pro license failed.", ex); }
+        });
+
+        var tweaks = TweakCatalog.CreateDefault().ToList();
+        if (ProModule != null)
+        {
+            try { tweaks.AddRange(ProModule.CreateTweaks()); }
+            catch (Exception ex) { Aerix.Core.Logging.Log.Warning("The AERIX Pro add-on failed to create its settings.", ex); }
+        }
+        Tweaks = new TweakEngine(tweaks, Backups);
         // Read-only check in the background: forget backups of settings already back at their original value.
         _ = Task.Run(() =>
         {
@@ -37,6 +54,18 @@ public sealed class AppServices
     }
 
     public SystemScanner Scanner { get; }
+
+    /// <summary>The AERIX Pro license on this PC.</summary>
+    public Aerix.Core.Licensing.LicenseService License { get; }
+
+    /// <summary>The loaded AERIX Pro add-on; null unless it is installed and the license is valid.</summary>
+    public Aerix.Core.Pro.IAerixProModule? ProModule { get; }
+
+    /// <summary>True when the add-on files are on this PC (whether or not a license is present).</summary>
+    public bool ProInstalled { get; }
+
+    /// <summary>Pro features are on.</summary>
+    public bool IsPro => ProModule != null && License.IsActive;
 
     /// <summary>Opens a page (and tab) by name, e.g. "Optimization:Startup". Set by the shell.</summary>
     public ViewModels.INavigator? Navigator { get; set; }

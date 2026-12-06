@@ -44,6 +44,147 @@ public sealed class SettingsViewModel : PageViewModel
         OpenSystemProtectionCommand = new RelayCommand(() => ShellLauncher.OpenSystemProtection());
 
         services.Backups.Changed += () => services.Ui.BeginInvoke(LoadBackups);
+
+        ActivateCommand = new AsyncRelayCommand(ActivateAsync, () => !_activating && !string.IsNullOrWhiteSpace(LicenseKeyInput));
+        BuyProCommand = new RelayCommand(() => ShellLauncher.OpenUri(Aerix.Core.Licensing.ProStore.BuyUrl));
+        OpenLibraryCommand = new RelayCommand(() => ShellLauncher.OpenUri("https://gumroad.com/library"));
+        RestartCommand = new RelayCommand(RestartAerix);
+        RemoveKeyCommand = new RelayCommand(RemoveKey);
+        services.License.Changed += () => services.Ui.BeginInvoke(RefreshPro);
+
+        AccentThemes = new[] { new AccentOption(null, "Aqua") }
+            .Concat(services.IsPro ? services.ProModule!.AccentThemes.Select(t => new AccentOption(t, t.Name)) : Array.Empty<AccentOption>())
+            .ToList();
+        _selectedAccent = AccentThemes.FirstOrDefault(a => a.Theme?.Id == services.Settings.Current.AccentTheme) ?? AccentThemes[0];
+    }
+
+    // ------------------------------------------------------------------ AERIX Pro
+
+    private string? _licenseKeyInput;
+    private bool _activating;
+    private string? _activationMessage;
+    private AccentOption _selectedAccent;
+
+    public sealed record AccentOption(Aerix.Core.Pro.AccentTheme? Theme, string Name)
+    {
+        public override string ToString() => Name;
+    }
+
+    private Aerix.Core.Licensing.LicenseService License => _services.License;
+    private bool HasValidKey => License.IsActive;
+
+    /// <summary>Pro features are running.</summary>
+    public bool IsPro => _services.IsPro;
+    public bool IsOnSale => Aerix.Core.Licensing.ProStore.IsOnSale;
+
+    public string ProHeadline =>
+        IsPro ? "AERIX Pro is active"
+        : HasValidKey && !_services.ProInstalled ? "Install the AERIX Pro add-on"
+        : HasValidKey ? "Restart AERIX to finish unlocking Pro"
+        : IsOnSale ? "Get more with AERIX Pro"
+        : "AERIX Pro is coming soon";
+
+    public string ProDetail =>
+        IsPro ? $"Thanks for supporting AERIX! Add-on version {_services.ProModule!.Version}."
+        : HasValidKey && !_services.ProInstalled ? "Your license is active. Download the AERIX Pro add-on from your Gumroad library, run it, then restart AERIX."
+        : HasValidKey ? "Your license is active. AERIX needs to restart to load the Pro features."
+        : License.State.Problem is { } problem ? $"Your license stopped working: {problem}"
+        : IsOnSale ? "A one-time upgrade that adds extra themes, more games and more. Everything in the free version stays free."
+        : "An optional one-time upgrade with extra themes, more games, history and advanced settings. Everything in the free version stays free.";
+
+    public bool ShowKeyEntry => IsOnSale && !HasValidKey;
+    public bool ShowRestart => HasValidKey && !IsPro && _services.ProInstalled;
+    public bool ShowLibraryLink => HasValidKey && !_services.ProInstalled;
+    public bool ShowRemoveKey => License.HasKey;
+
+    public string? LicenseKeyInput
+    {
+        get => _licenseKeyInput;
+        set
+        {
+            if (SetProperty(ref _licenseKeyInput, value)) CommandManager.InvalidateRequerySuggested();
+        }
+    }
+
+    public string? ActivationMessage
+    {
+        get => _activationMessage;
+        private set => SetProperty(ref _activationMessage, value);
+    }
+
+    public IReadOnlyList<AccentOption> AccentThemes { get; }
+
+    public AccentOption SelectedAccent
+    {
+        get => _selectedAccent;
+        set
+        {
+            if (value == null || value == _selectedAccent) return;
+            _selectedAccent = value;
+            _services.Theme.ApplyAccent(value.Theme);
+            _services.Settings.Current.AccentTheme = value.Theme?.Id;
+            TrySave();
+            OnPropertyChanged();
+        }
+    }
+
+    public ICommand ActivateCommand { get; }
+    public ICommand BuyProCommand { get; }
+    public ICommand OpenLibraryCommand { get; }
+    public ICommand RestartCommand { get; }
+    public ICommand RemoveKeyCommand { get; }
+
+    private async Task ActivateAsync()
+    {
+        _activating = true;
+        ActivationMessage = "Checking your key with Gumroad…";
+        try
+        {
+            var result = await License.ActivateAsync(LicenseKeyInput ?? "");
+            if (result.Outcome == Aerix.Core.Licensing.LicenseCheckOutcome.Valid)
+            {
+                LicenseKeyInput = null;
+                ActivationMessage = null;
+                _services.Notifications.Success("AERIX Pro license activated.");
+            }
+            else
+            {
+                ActivationMessage = result.Message;
+            }
+        }
+        finally
+        {
+            _activating = false;
+            RefreshPro();
+        }
+    }
+
+    private void RemoveKey()
+    {
+        var ok = _services.Dialogs.Confirm("Remove the AERIX Pro key from this PC?",
+            "Pro features turn off after AERIX restarts. Settings AERIX changed stay backed up and can still be undone. " +
+            "You can enter the key again at any time.",
+            "Remove", DialogKind.Warning);
+        if (!ok) return;
+        License.Remove();
+        _services.Notifications.Info("License removed. Restart AERIX to turn Pro features off.");
+    }
+
+    private static void RestartAerix()
+    {
+        if (Environment.ProcessPath is { } exe)
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = true });
+            System.Windows.Application.Current.Shutdown();
+        }
+    }
+
+    private void RefreshPro()
+    {
+        foreach (var name in new[] { nameof(IsPro), nameof(ProHeadline), nameof(ProDetail), nameof(ShowKeyEntry),
+                     nameof(ShowRestart), nameof(ShowLibraryLink), nameof(ShowRemoveKey) })
+            OnPropertyChanged(name);
+        CommandManager.InvalidateRequerySuggested();
     }
 
     public override string Title => "Settings";
