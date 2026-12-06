@@ -52,6 +52,18 @@ public abstract IReadOnlyList<GameCheck> Check(GameCheckContext context);
 
     /// <summary>Presets for this game. The first one is selected by default.</summary>
     public virtual IReadOnlyList<GamePreset> GetPresets(GameCheckContext context) => Array.Empty<GamePreset>();
+
+    /// <summary>
+    /// Values to set in the game's own menu for a guide preset (settings AERIX can't read). Shown as a guide,
+    /// never as findings about this PC.
+    /// </summary>
+    public virtual IReadOnlyList<GameCheck> GetGuide(string presetId) => Array.Empty<GameCheck>();
+
+    /// <summary>Aim-based games also get the Windows mouse checks.</summary>
+    public virtual bool IsShooter => false;
+
+    /// <summary>Preset id of a guide preset that shows current values without recommendations.</summary>
+    public const string CustomPresetId = "custom";
 }
 
 
@@ -81,7 +93,28 @@ public sealed record GamePreset(string Id, string Name, string Description, IRea
 public static class GameCatalog
 {
     private static IReadOnlyList<GameProfile>? _installed;
+    private static readonly List<GameProfile> Extra = new();
 
     public static IReadOnlyList<GameProfile> Installed =>
-        _installed ??= new GameProfile[] { new ValorantProfile(), new RobloxProfile() }.Where(g => g.IsInstalled).ToList();
+        _installed ??= new GameProfile[] { new ValorantProfile(), new RobloxProfile() }
+            .Concat(Extra)
+            .Where(g => IsInstalledSafe(g))
+            .ToList();
+
+    /// <summary>Adds games from the AERIX Pro add-on. Must be called before <see cref="Installed"/> is first read.</summary>
+    public static void AddGames(IEnumerable<GameProfile> games)
+    {
+        Extra.AddRange(games.Where(g => Extra.All(e => e.Id != g.Id)));
+        _installed = null;
+    }
+
+    private static bool IsInstalledSafe(GameProfile game)
+    {
+        try { return game.IsInstalled; }
+        catch (Exception ex)
+        {
+            Logging.Log.Warning($"Detecting {game.Name} failed.", ex);
+            return false;
+        }
+    }
 }

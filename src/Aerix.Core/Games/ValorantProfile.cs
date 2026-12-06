@@ -14,7 +14,7 @@ public sealed class ValorantProfile : GameProfile
 {
     public const string Competitive = "competitive";
     public const string Balanced = "balanced";
-    public const string Custom = "custom";
+    public const string Custom = CustomPresetId;
 
     private readonly string? _installDir;
 
@@ -32,6 +32,10 @@ public sealed class ValorantProfile : GameProfile
     public override bool IsRunning() => Process.GetProcessesByName("VALORANT-Win64-Shipping").Length > 0;
     public override IReadOnlyList<Tweak> Tweaks => Array.Empty<Tweak>();
     public override IReadOnlyList<string> ProcessNames { get; } = new[] { "VALORANT-Win64-Shipping" };
+
+    public override bool IsShooter => true;
+
+    public override IReadOnlyList<GameCheck> GetGuide(string presetId) => Guide(presetId);
 
     public override string FpsCounterHint =>
         "VALORANT → Settings → Video → Stats: set Client FPS, Network RTT and Packet Loss to Text to see them while you play.";

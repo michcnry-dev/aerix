@@ -42,7 +42,7 @@
                                        TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0">
-                            <Button Content="Get AERIX Pro · $4.99" Style="{StaticResource PrimaryButton}" Command="{Binding BuyProCommand}"
+                            <Button Content="Get AERIX Pro · A$7.50" Style="{StaticResource PrimaryButton}" Command="{Binding BuyProCommand}"
                                     Visibility="{Binding ShowKeyEntry, Converter={StaticResource BoolToVisibility}}" />
                             <Button Content="Restart AERIX" Style="{StaticResource PrimaryButton}" Command="{Binding RestartCommand}"
                                     Visibility="{Binding ShowRestart, Converter={StaticResource BoolToVisibility}}" />

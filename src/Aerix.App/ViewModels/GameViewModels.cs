@@ -189,8 +189,8 @@ public sealed class GameTabViewModel : ObservableObject, IDisposable
                 Checks.Add(new CheckViewModel(c));
 
             GuideItems.Clear();
-            if (_profile is ValorantProfile && preset != null)
-                foreach (var g in ValorantProfile.Guide(preset)) GuideItems.Add(new CheckViewModel(g));
+            if (preset != null)
+                foreach (var g in _profile.GetGuide(preset)) GuideItems.Add(new CheckViewModel(g));
             OnPropertyChanged(nameof(HasGuide));
 
             SystemChecks.Clear();
@@ -198,7 +198,8 @@ public sealed class GameTabViewModel : ObservableObject, IDisposable
                 SystemChecks.Add(new CheckViewModel(c));
 
             var todo = checks.Count(c => c.Status == CheckStatus.Suggestion);
-            Summary = preset == ValorantProfile.Custom ? "Custom preset: your current values, without recommendations."
+            Summary = checks.Count > 0 && checks.All(c => c.Status == CheckStatus.Unknown) ? "AERIX couldn't read this game's settings yet."
+                : preset == GameProfile.CustomPresetId ? "Custom preset: your current values, without recommendations."
                 : todo == 0 ? "Your settings already match AERIX's recommendations."
                 : todo == 1 ? "1 setting is worth changing."
                 : $"{todo} settings are worth changing.";

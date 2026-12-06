@@ -44,6 +44,11 @@ public sealed class AppServices
             catch (Exception ex) { Aerix.Core.Logging.Log.Warning("Checking the AERIX Pro license failed.", ex); }
         });
 
+        if (ProModule is Aerix.Core.Pro.IProGameProvider games)
+        {
+            try { Aerix.Core.Games.GameCatalog.AddGames(games.CreateGames()); }
+            catch (Exception ex) { Aerix.Core.Logging.Log.Warning("The AERIX Pro add-on failed to add its games.", ex); }
+        }
         var tweaks = TweakCatalog.CreateDefault().ToList();
         if (ProModule != null)
         {

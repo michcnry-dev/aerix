@@ -33,6 +33,16 @@ public interface IAerixProModule
     IReadOnlyList<ProPage> Pages { get; }
 }
 
+/// <summary>
+/// Optional: an add-on that also implements this adds game tabs to Gaming. Each game follows the same rules
+/// as the built-in ones (only the game's own user-settings file, game closed, backed up; read-only for
+/// games with anti-cheat or cloud-synced settings).
+/// </summary>
+public interface IProGameProvider
+{
+    IReadOnlyList<Games.GameProfile> CreateGames();
+}
+
 public static class ProContract
 {
     /// <summary>Bump when <see cref="IAerixProModule"/> or <see cref="IProHost"/> change in a breaking way.</summary>

@@ -30,7 +30,7 @@ public static class GameSystemChecks
 
         checks.Add(GpuPreference(game, context.GpuCount));
 
-        if (game.Id == "valorant")
+        if (game.IsShooter)
         {
             checks.Add(PointerSpeed());
             checks.Add(new GameCheck("Mouse polling rate and DPI", "Not readable", "Check your mouse software", CheckStatus.Guide,
