@@ -662,6 +662,49 @@
             </StackPanel>
             </ContentControl>
 
+            <!-- ============================================================ Advanced (AERIX Pro) -->
+            <StackPanel Visibility="{Binding IsAdvancedTab, Converter={StaticResource BoolToVisibility}}">
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Advanced settings" Style="{StaticResource SectionTitleText}" VerticalAlignment="Center" />
+                            <Border Style="{StaticResource AccentPill}" Margin="10,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="Pro" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource CaptionText}" Margin="0,6,0,0" TextWrapping="Wrap"
+                                   Text="Deeper Windows settings that most people never need. Each one uses a method Microsoft documents, is saved before it changes and can be undone here. Optimize Now never touches them. Change one at a time and check how your games feel." />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0" Padding="20,14"
+                        Visibility="{Binding ShowAdvancedAdminHint, Converter={StaticResource BoolToVisibility}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource BodyText}" VerticalAlignment="Center" TextWrapping="Wrap"
+                                   Text="Settings marked Admin apply to every user on this PC and need administrator rights." />
+                        <Button Grid.Column="1" Content="Restart as administrator" Style="{StaticResource LinkButton}"
+                                Margin="16,0,0,0" VerticalAlignment="Center" Command="{Binding RestartAsAdminCommand}" />
+                    </Grid>
+                </Border>
+
+                <ItemsControl ItemsSource="{Binding AdvancedGroups}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitleText}" Margin="0,0,0,10" />
+                                    <ItemsControl ItemsSource="{Binding Rows}" Focusable="False" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
             <!-- ============================================================ Maintenance -->
             <ContentControl Visibility="{Binding IsMaintenanceTab, Converter={StaticResource BoolToVisibility}}" Focusable="False">
             <StackPanel DataContext="{Binding Maintenance}">

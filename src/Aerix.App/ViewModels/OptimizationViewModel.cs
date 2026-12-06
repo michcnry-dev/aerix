@@ -62,6 +62,14 @@ public sealed class OptimizationViewModel : PageViewModel
         WindowsRows = services.Tweaks.Tweaks.Where(t => t.Category == "Windows")
             .Select(t => new TweakRowViewModel(t, services)).ToList();
         Shortcuts = TweakCatalog.Shortcuts.Where(s => s.Category == "Windows").Select(s => new ShortcutViewModel(s)).ToList();
+        // AERIX Pro: advanced settings, one card per group. The tab only exists when Pro provides some.
+        AdvancedGroups = services.Tweaks.Tweaks.Where(t => t.Category == AdvancedCategory)
+            .GroupBy(t => t.Group)
+            .Select(g => new AdvancedGroupViewModel(g.Key, g.Select(t => new TweakRowViewModel(t, services)).ToList()))
+            .ToList();
+        Tabs = AdvancedGroups.Count > 0
+            ? new[] { "Windows", "Startup", "Processes", "Cleanup", "Network", "Maintenance", "Advanced" }
+            : new[] { "Windows", "Startup", "Processes", "Cleanup", "Network", "Maintenance" };
 
         RefreshAppsCommand = new AsyncRelayCommand(RefreshAppsAsync);
         ScanCommand = new AsyncRelayCommand(ScanAsync, () => !IsBusy);
@@ -142,7 +150,15 @@ public sealed class OptimizationViewModel : PageViewModel
     public override string Title => "Optimization";
     public override string Glyph => "";
 
-    public IReadOnlyList<string> Tabs { get; } = new[] { "Windows", "Startup", "Processes", "Cleanup", "Network", "Maintenance" };
+    public IReadOnlyList<string> Tabs { get; }
+
+    // ------------------------------------------------------------------ Advanced tab (AERIX Pro)
+
+    /// <summary>Tweak category the Pro add-on uses for its advanced settings.</summary>
+    public const string AdvancedCategory = "Advanced";
+    public IReadOnlyList<AdvancedGroupViewModel> AdvancedGroups { get; }
+    public bool IsAdvancedTab => SelectedTab == "Advanced";
+    public bool ShowAdvancedAdminHint => !_services.IsElevated && AdvancedGroups.SelectMany(g => g.Rows).Any(r => r.RequiresAdmin);
 
     // ------------------------------------------------------------------ Startup tab
 
@@ -186,6 +202,7 @@ public sealed class OptimizationViewModel : PageViewModel
             OnPropertyChanged(nameof(IsNetworkTab));
             OnPropertyChanged(nameof(IsMaintenanceTab));
             OnPropertyChanged(nameof(IsProcessesTab));
+            OnPropertyChanged(nameof(IsAdvancedTab));
             if (value != "Processes") _processTimer.Stop();
             if (value != "Network") Network.Stop();
             _ = LoadTabAsync();
@@ -541,6 +558,12 @@ public sealed class OptimizationViewModel : PageViewModel
             case "Maintenance":
                 await Maintenance.LoadAsync();
                 break;
+            case "Advanced":
+                await Task.WhenAll(AdvancedGroups.SelectMany(g => g.Rows).Select(r => r.RefreshAsync()));
+                break;
         }
     }
 }
+
+/// <summary>One card on the Advanced tab: a group of related settings.</summary>
+public sealed record AdvancedGroupViewModel(string Title, IReadOnlyList<TweakRowViewModel> Rows);
