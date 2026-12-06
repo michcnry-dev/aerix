@@ -1,0 +1,61 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- AERIX light palette: white frosted glass over an aqua-tinted backdrop. Swapped at runtime by ThemeService. -->
+
+    <!-- Window: tint laid over the Windows acrylic backdrop, and the fallback when no backdrop is available. -->
+    <SolidColorBrush x:Key="WindowTintBrush" Color="#26F2F8FA" />
+    <ImageBrush x:Key="WindowBackgroundBrush" ImageSource="/Assets/background.jpg" Stretch="UniformToFill" />
+    <LinearGradientBrush x:Key="FallbackBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#E6F6F9" Offset="0" />
+        <GradientStop Color="#F7FBFC" Offset="0.5" />
+        <GradientStop Color="#E2F3F7" Offset="1" />
+    </LinearGradientBrush>
+    <!-- Soft aqua light blobs that give the glass something to refract. -->
+    <Color x:Key="GlowColorA">#3322D3EE</Color>
+    <Color x:Key="GlowColorB">#2214B8A6</Color>
+
+    <!-- Glass surfaces -->
+    <SolidColorBrush x:Key="GlassBrush" Color="#73FFFFFF" />
+    <SolidColorBrush x:Key="GlassStrongBrush" Color="#BFFFFFFF" />
+    <SolidColorBrush x:Key="GlassSolidBrush" Color="#FBFDFE" />
+    <SolidColorBrush x:Key="GlassBorderBrush" Color="#D9FFFFFF" />
+    <!-- Edge highlight: brighter at the top, like light catching the rim of glass. -->
+    <LinearGradientBrush x:Key="GlassEdgeBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FFFFFFFF" Offset="0" />
+        <GradientStop Color="#80FFFFFF" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="HairlineBrush" Color="#120B1B24" />
+    <SolidColorBrush x:Key="HoverBrush" Color="#0A0B1B24" />
+    <SolidColorBrush x:Key="PressedBrush" Color="#140B1B24" />
+    <SolidColorBrush x:Key="TrackBrush" Color="#140B1B24" />
+    <SolidColorBrush x:Key="OverlayBrush" Color="#590B1B24" />
+    <Color x:Key="ShadowColor">#0B3A4A</Color>
+    <sys:Double xmlns:sys="clr-namespace:System;assembly=mscorlib" x:Key="ShadowOpacity">0.10</sys:Double>
+
+    <!-- Text -->
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#0B1B24" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#526571" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#6B7C86" />
+    <SolidColorBrush x:Key="TextOnAccentBrush" Color="#FFFFFF" />
+
+    <!-- Accent (aqua) -->
+    <Color x:Key="AccentColor">#06B6D4</Color>
+    <SolidColorBrush x:Key="AccentBrush" Color="#06B6D4" />
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#0891B2" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#1A06B6D4" />
+    <LinearGradientBrush x:Key="AccentGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#22D3EE" Offset="0" />
+        <GradientStop Color="#0EA5C6" Offset="1" />
+    </LinearGradientBrush>
+
+    <!-- Semantic -->
+    <SolidColorBrush x:Key="SuccessBrush" Color="#0F9F7A" />
+    <SolidColorBrush x:Key="SuccessSoftBrush" Color="#1A10B981" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#C27803" />
+    <SolidColorBrush x:Key="WarningSoftBrush" Color="#1FF59E0B" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#DC2626" />
+    <SolidColorBrush x:Key="DangerSoftBrush" Color="#1AEF4444" />
+
+    <BitmapImage x:Key="LogoImage" UriSource="/Assets/logo.png" />
+</ResourceDictionary>

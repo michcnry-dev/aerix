@@ -1,0 +1,891 @@
+<UserControl x:Class="Aerix.App.Views.Pages.OptimizationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Aerix.App.Controls">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="40,6,40,40" MaxWidth="980">
+            <TextBlock Text="Optimization" Style="{StaticResource PageTitleText}" />
+            <TextBlock Text="Less background activity, more free space, a clearer picture of your network."
+                       Style="{StaticResource PageSubtitleText}" />
+
+            <ListBox Style="{StaticResource Segmented}" Margin="0,22,0,0" ItemsSource="{Binding Tabs}"
+                     SelectedItem="{Binding SelectedTab}" AutomationProperties.Name="Section" />
+
+            <!-- ============================================================ Windows -->
+            <StackPanel Visibility="{Binding IsWindowsTab, Converter={StaticResource BoolToVisibility}}">
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Visual effects" Style="{StaticResource SectionTitleText}" />
+                        <TextBlock Text="Fewer animations make windows open, close and switch instantly." Style="{StaticResource CaptionText}" Margin="0,4,0,10" />
+                        <ItemsControl ItemsSource="{Binding WindowsRows}" Focusable="False" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Background features" Style="{StaticResource SectionTitleText}" />
+                        <TextBlock Text="What Windows does in the background on this PC. Change these in Windows Settings; AERIX never switches off Windows services."
+                                   Style="{StaticResource CaptionText}" Margin="0,4,0,8" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding FeatureChecks}" Focusable="False" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock Text="Using the most memory" Style="{StaticResource SectionTitleText}" />
+                            <Button Content="&#xE72C;" Style="{StaticResource IconButton}" HorizontalAlignment="Right" Margin="0,-6,-6,-6"
+                                    Command="{Binding RefreshAppsCommand}" ToolTip="Refresh" AutomationProperties.Name="Refresh" />
+                        </Grid>
+                        <TextBlock Style="{StaticResource CaptionText}" Margin="0,4,0,12"
+                                   Text="Apps running right now. Close the ones you don't need before playing. AERIX never closes apps for you." />
+                        <ItemsControl ItemsSource="{Binding HeavyApps}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="90" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Name}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="1" Text="{Binding InstancesText}" Style="{StaticResource CaptionText}" Margin="12,0" />
+                                        <TextBlock Grid.Column="2" Text="{Binding MemoryText}" FontSize="13" HorizontalAlignment="Right"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="In Windows Settings" Style="{StaticResource SectionTitleText}" />
+                        <TextBlock Text="Notifications while you play, background app permissions and power mode."
+                                   Style="{StaticResource CaptionText}" Margin="0,4,0,8" />
+                        <ItemsControl ItemsSource="{Binding Shortcuts}" Focusable="False" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- ============================================================ Startup -->
+            <StackPanel Visibility="{Binding IsStartupTab, Converter={StaticResource BoolToVisibility}}">
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <Grid>
+                            <StackPanel>
+                                <TextBlock Text="Apps that start with Windows" Style="{StaticResource SectionTitleText}" />
+                                <TextBlock Text="{Binding StartupSummary}" Style="{StaticResource CaptionText}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <Button Content="&#xE72C;" Style="{StaticResource IconButton}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                    Margin="0,-6,-6,0" Command="{Binding RefreshStartupCommand}" ToolTip="Refresh" AutomationProperties.Name="Refresh" />
+                        </Grid>
+                        <TextBlock Style="{StaticResource CaptionText}" Margin="0,8,0,10" TextWrapping="Wrap"
+                                   Text="Fewer startup apps means less running in the background and a quicker sign-in. Turning one off doesn't uninstall it, and AERIX saves the entry so you can turn it back on here." />
+                        <ItemsControl ItemsSource="{Binding StartupItems}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,1,0,0" Padding="0,12">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel ToolTip="{Binding Item.Command}">
+                                                <TextBlock Text="{Binding Name}" Style="{StaticResource ItemTitleText}" FontSize="13.5" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Detail}" Style="{StaticResource CaptionText}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <Border Grid.Column="1" Style="{StaticResource Pill}" Margin="12,0"
+                                                    Visibility="{Binding HasMemory, Converter={StaticResource BoolToVisibility}}">
+                                                <TextBlock Text="{Binding MemoryText}" />
+                                            </Border>
+                                            <CheckBox Grid.Column="2" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsOn}"
+                                                      IsEnabled="{Binding IsInteractive}" AutomationProperties.Name="{Binding Name}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Scheduled tasks" Style="{StaticResource SectionTitleText}" />
+                        <TextBlock Text="{Binding TasksSummary}" Style="{StaticResource CaptionText}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                        <TextBlock Style="{StaticResource CaptionText}" Margin="0,8,0,10" TextWrapping="Wrap"
+                                   Text="Jobs apps set up to run by themselves, for example when you sign in or every day. Turning one off only pauses that job; nothing is deleted. Updaters, security software and anti-cheat stay on." />
+                        <ItemsControl ItemsSource="{Binding ScheduledTasks}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,1,0,0" Padding="0,12">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel ToolTip="{Binding Item.Path}">
+                                                <TextBlock Text="{Binding Name}" Style="{StaticResource ItemTitleText}" FontSize="13.5" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Detail}" Style="{StaticResource CaptionText}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsOn}" Margin="12,0,0,0"
+                                                      IsEnabled="{Binding IsInteractive}" AutomationProperties.Name="{Binding Name}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- ============================================================ Processes -->
+            <StackPanel Visibility="{Binding IsProcessesTab, Converter={StaticResource BoolToVisibility}}">
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Running now" Style="{StaticResource SectionTitleText}" />
+                                <TextBlock Text="{Binding ProcessSummary}" Style="{StaticResource CaptionText}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ListBox Grid.Column="1" Style="{StaticResource Segmented}" ItemsSource="{Binding ProcessSorts}"
+                                     SelectedItem="{Binding ProcessSort}" VerticalAlignment="Center" AutomationProperties.Name="Sort by" />
+                        </Grid>
+                        <Grid Margin="0,10,0,6">
+                            <TextBlock Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,0,220,0" VerticalAlignment="Center"
+                                       Text="Close what you don't need before playing. AERIX only ends an app when you click End and confirm." />
+                            <CheckBox Content="Show Windows components" Style="{StaticResource RoundCheck}" HorizontalAlignment="Right" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                                      VerticalAlignment="Center" IsChecked="{Binding ShowWindowsProcesses}" />
+                        </Grid>
+                        <Grid Margin="0,6,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="70" />
+                                <ColumnDefinition Width="70" />
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="86" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="APP" Style="{StaticResource CaptionText}" FontSize="11" FontWeight="SemiBold" />
+                            <TextBlock Grid.Column="1" Text="CPU" Style="{StaticResource CaptionText}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Column="2" Text="GPU" Style="{StaticResource CaptionText}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Right"
+                                       ToolTip="3D use on the graphics card, from the same Windows counters Task Manager uses." />
+                            <TextBlock Grid.Column="3" Text="MEMORY" Style="{StaticResource CaptionText}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Processes}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,1,0,0" Padding="0,9">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="70" />
+                                                <ColumnDefinition Width="70" />
+                                                <ColumnDefinition Width="90" />
+                                                <ColumnDefinition Width="86" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel ToolTip="{Binding Group.Path}">
+                                                <TextBlock Text="{Binding DisplayName}" Style="{StaticResource ItemTitleText}" FontSize="13.5" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Detail}" Style="{StaticResource CaptionText}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <TextBlock x:Name="Cpu" Grid.Column="1" Text="{Binding CpuText}" FontSize="13" HorizontalAlignment="Right"
+                                                       VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            <TextBlock Grid.Column="2" Text="{Binding GpuText}" FontSize="13" HorizontalAlignment="Right"
+                                                       VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            <TextBlock Grid.Column="3" Text="{Binding MemoryText}" FontSize="13" HorizontalAlignment="Right"
+                                                       VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            <Button Grid.Column="4" Content="End" Style="{StaticResource GhostButton}" HorizontalAlignment="Right"
+                                                    VerticalAlignment="Center" Padding="14,5" Command="{Binding EndCommand}"
+                                                    Visibility="{Binding CanEnd, Converter={StaticResource BoolToVisibility}}" />
+                                            <TextBlock Grid.Column="4" Text="&#xE72E;" Style="{StaticResource IconText}" FontSize="13"
+                                                       HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"
+                                                       Foreground="{DynamicResource TextMutedBrush}" ToolTip="{Binding ProtectedReason}" Background="Transparent"
+                                                       Visibility="{Binding CanEnd, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                                        </Grid>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                                            <Setter TargetName="Cpu" Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                                            <Setter TargetName="Cpu" Property="FontWeight" Value="SemiBold" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- ============================================================ Cleanup -->
+            <StackPanel Visibility="{Binding IsCleanupTab, Converter={StaticResource BoolToVisibility}}">
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Temporary files" Style="{StaticResource SectionTitleText}" />
+                            <TextBlock Text="{Binding TempText}" Style="{StaticResource BodyText}" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,8,0,0" />
+                            <TextBlock Text="{Binding TempScopeText}" Style="{StaticResource CaptionText}" Margin="0,6,0,0" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Clean" Style="{StaticResource PrimaryButton}" MinWidth="96" Margin="20,0,0,0"
+                                VerticalAlignment="Center" Command="{Binding CleanCommand}" />
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0"
+                        Visibility="{Binding HasCaches, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Caches" Style="{StaticResource SectionTitleText}" />
+                                <TextBlock Text="Rebuilt automatically. No personal files." Style="{StaticResource CaptionText}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="Clear selected" Style="{StaticResource PrimaryButton}" Margin="20,0,0,0"
+                                    VerticalAlignment="Center" Command="{Binding CleanCachesCommand}" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Caches}" Margin="0,10,0,0" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,1,0,0" Padding="0,12">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <CheckBox Style="{StaticResource RoundCheck}" IsChecked="{Binding IsSelected}">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Title}" Style="{StaticResource ItemTitleText}" FontSize="13.5" />
+                                                    <TextBlock Text="{Binding Description}" Style="{StaticResource CaptionText}" Margin="0,3,0,0"
+                                                               TextWrapping="Wrap" MaxWidth="700" HorizontalAlignment="Left" />
+                                                </StackPanel>
+                                            </CheckBox>
+                                            <TextBlock Grid.Column="1" Text="{Binding SizeText}" FontSize="13" Margin="16,0,0,0"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Top" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Delivery Optimization cache" Style="{StaticResource SectionTitleText}" />
+                                <Border Style="{StaticResource WarningPill}"
+                                        Visibility="{Binding IsElevated, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                                    <TextBlock Text="Admin" />
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="{Binding DoCacheText}" Style="{StaticResource BodyText}" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,8,0,0" />
+                            <TextBlock Text="Windows Update and Store downloads kept to share with other PCs. Windows downloads again if it needs them."
+                                       Style="{StaticResource CaptionText}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0,0,0">
+                            <Button Content="Restart as admin" Style="{StaticResource GhostButton}" Command="{Binding RestartAsAdminCommand}"
+                                    Visibility="{Binding IsElevated, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                            <Button Content="Clear" Style="{StaticResource GlassButton}" MinWidth="96" Command="{Binding ClearDoCacheCommand}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Recycle Bin" Style="{StaticResource SectionTitleText}" />
+                            <TextBlock Text="{Binding RecycleText}" Style="{StaticResource BodyText}" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,8,0,0" />
+                            <TextBlock Text="Emptying it deletes these files permanently. You'll be asked first." Style="{StaticResource CaptionText}" Margin="0,6,0,0" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Empty…" Style="{StaticResource GlassButton}" MinWidth="96" Margin="20,0,0,0"
+                                VerticalAlignment="Center" Command="{Binding EmptyRecycleCommand}" />
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Storage" Style="{StaticResource SectionTitleText}" />
+                        <ItemsControl ItemsSource="{Binding Volumes}" Margin="0,8,0,0" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,8">
+                                        <Grid>
+                                            <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                            <TextBlock Text="{Binding Detail}" Style="{StaticResource CaptionText}" HorizontalAlignment="Right" />
+                                        </Grid>
+                                        <ProgressBar Style="{StaticResource ThinProgress}" Margin="0,8,0,0" Value="{Binding UsedPercent, Mode=OneWay}" Maximum="100" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- What's using space -->
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0" DataContext="{Binding Storage}">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="What's using space" Style="{StaticResource SectionTitleText}" />
+                                <TextBlock Text="{Binding Status}" Style="{StaticResource CaptionText}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0,0,0">
+                                <Button Content="Storage settings" Style="{StaticResource GhostButton}" Command="{Binding OpenStorageSettingsCommand}" />
+                                <Button Content="Measure again" Style="{StaticResource GlassButton}" Command="{Binding AnalyzeCommand}" />
+                            </StackPanel>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Folders}" Margin="0,10,0,0" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,1,0,0" Padding="0,10">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="170" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="90" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" Style="{StaticResource ItemTitleText}" FontSize="13.5" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding KindText}" Style="{StaticResource CaptionText}" FontSize="11.5" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                            <ProgressBar Grid.Column="1" Style="{StaticResource ThinProgress}" Maximum="100" Value="{Binding Percent, Mode=OneWay}"
+                                                         VerticalAlignment="Center" ToolTip="{Binding Path}" />
+                                            <TextBlock Grid.Column="2" Text="{Binding SizeText}" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                       HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            <Button Grid.Column="3" Content="Open" Style="{StaticResource LinkButton}" Margin="16,0,0,0"
+                                                    VerticalAlignment="Center" Command="{Binding OpenCommand}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{StaticResource CaptionText}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                   Text="AERIX only measures these folders. It never deletes your files: open a folder to decide yourself what to keep." />
+                    </StackPanel>
+                </Border>
+
+                <!-- Installed apps -->
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0" DataContext="{Binding Storage}">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Largest installed apps" Style="{StaticResource SectionTitleText}" />
+                                <TextBlock Style="{StaticResource CaptionText}" Margin="0,4,0,0" TextWrapping="Wrap"
+                                           Text="Sizes are what each app reports to Windows. Windows doesn't keep a reliable last-used date, so check yourself which ones you still need." />
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="Uninstall in Settings" Style="{StaticResource GlassButton}" Margin="20,0,0,0"
+                                    VerticalAlignment="Center" Command="{Binding OpenAppsSettingsCommand}" />
+                        </Grid>
+                        <TextBlock Text="{Binding AppsStatus}" Style="{StaticResource CaptionText}" Margin="0,10,0,0"
+                                   Visibility="{Binding AppsStatus, Converter={StaticResource NullToVisibility}}" />
+                        <ItemsControl ItemsSource="{Binding Apps}" Margin="0,10,0,0" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,1,0,0" Padding="0,10">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" Style="{StaticResource ItemTitleText}" FontSize="13.5" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Detail}" Style="{StaticResource CaptionText}" Margin="0,2,0,0"
+                                                           Visibility="{Binding Detail, Converter={StaticResource NullToVisibility}}" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Text="{Binding SizeText}" FontSize="13" Margin="16,0,0,0"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Content="{Binding ToggleAppsText}" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                Command="{Binding ToggleAppsCommand}"
+                                Visibility="{Binding HasMoreApps, Converter={StaticResource BoolToVisibility}}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- ============================================================ Network -->
+            <ContentControl Visibility="{Binding IsNetworkTab, Converter={StaticResource BoolToVisibility}}" Focusable="False">
+            <StackPanel DataContext="{Binding Network}">
+
+                <!-- Live connection monitor -->
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Live connection" Style="{StaticResource SectionTitleText}" />
+                                <TextBlock Text="{Binding ConnectionText}" Style="{StaticResource CaptionText}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <ListBox Grid.Column="1" Style="{StaticResource Segmented}" ItemsSource="{Binding MonitorTargets}"
+                                     SelectedItem="{Binding MonitorTarget}" VerticalAlignment="Center" Margin="12,0"
+                                     AutomationProperties.Name="Ping target" />
+                            <Button Grid.Column="2" Content="{Binding MonitorButtonText}" Style="{StaticResource GlassButton}" MinWidth="84"
+                                    VerticalAlignment="Center" Command="{Binding MonitorCommand}" />
+                        </Grid>
+
+                        <Grid Margin="0,18,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="170" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="PING NOW" Style="{StaticResource OverlineText}" />
+                                <TextBlock Text="{Binding NowText}" Style="{StaticResource StatValueText}" Margin="0,2,0,8" />
+                                <Border Style="{StaticResource Pill}" HorizontalAlignment="Left">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="7" Height="7" Margin="0,0,7,0" VerticalAlignment="Center">
+                                            <Ellipse.Style>
+                                                <Style TargetType="Ellipse">
+                                                    <Setter Property="Fill" Value="{DynamicResource TextMutedBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsStable}" Value="True">
+                                                            <Setter Property="Fill" Value="{DynamicResource SuccessBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsSpiky}" Value="True">
+                                                            <Setter Property="Fill" Value="{DynamicResource WarningBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsUnstable}" Value="True">
+                                                            <Setter Property="Fill" Value="{DynamicResource DangerBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Ellipse.Style>
+                                        </Ellipse>
+                                        <TextBlock Text="{Binding StabilityText}" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <Grid Grid.Column="1">
+                                <Border BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,1,0,1" />
+                                <c:Sparkline Values="{Binding Samples}" Maximum="{Binding GraphMaximum}" Height="96"
+                                             Stroke="{DynamicResource AccentBrush}" Margin="0,1" />
+                                <TextBlock Text="{Binding GraphScaleText}" Style="{StaticResource CaptionText}" FontSize="11"
+                                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,4,0" />
+                                <TextBlock Text="last 60 s" Style="{StaticResource CaptionText}" FontSize="11"
+                                           HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="4,0,0,4" />
+                            </Grid>
+                        </Grid>
+
+                        <UniformGrid Columns="6" Margin="0,16,0,0">
+                            <StackPanel>
+                                <TextBlock Text="AVERAGE" Style="{StaticResource OverlineText}" />
+                                <TextBlock Text="{Binding AverageText}" Style="{StaticResource ItemTitleText}" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="RANGE" Style="{StaticResource OverlineText}" />
+                                <TextBlock Text="{Binding RangeText}" Style="{StaticResource ItemTitleText}" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <StackPanel ToolTip="How much the ping changes from one second to the next. Lower is steadier.">
+                                <TextBlock Text="JITTER" Style="{StaticResource OverlineText}" />
+                                <TextBlock Text="{Binding JitterText}" Style="{StaticResource ItemTitleText}" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <StackPanel ToolTip="Pings that got no reply within 1 second.">
+                                <TextBlock Text="LOSS" Style="{StaticResource OverlineText}" />
+                                <TextBlock Text="{Binding LossText}" Style="{StaticResource ItemTitleText}" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <StackPanel ToolTip="Everything this PC is downloading right now, on your main connection.">
+                                <TextBlock Text="DOWNLOAD" Style="{StaticResource OverlineText}" />
+                                <TextBlock Text="{Binding DownloadText}" Style="{StaticResource ItemTitleText}" Margin="0,3,0,0" />
+                            </StackPanel>
+                            <StackPanel ToolTip="Everything this PC is uploading right now, on your main connection.">
+                                <TextBlock Text="UPLOAD" Style="{StaticResource OverlineText}" />
+                                <TextBlock Text="{Binding UploadText}" Style="{StaticResource ItemTitleText}" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <TextBlock Text="{Binding StabilityAdvice}" Style="{StaticResource BodyText}" Margin="0,16,0,0" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding TargetHint}" Style="{StaticResource CaptionText}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <!-- DNS -->
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="DNS" Style="{StaticResource SectionTitleText}" />
+                        <TextBlock Style="{StaticResource CaptionText}" Margin="0,4,0,8" TextWrapping="Wrap"
+                                   Text="Turns names like www.roblox.com into addresses. It affects how fast things start connecting, not your ping once you're in a game." />
+                        <ItemsControl ItemsSource="{Binding DnsRows}" Focusable="False" />
+
+                        <Border BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,1,0,0" Padding="0,14,0,0" Margin="0,6,0,0">
+                            <StackPanel>
+                                <Grid>
+                                    <StackPanel Margin="0,0,150,0">
+                                        <TextBlock Text="Speed test" Style="{StaticResource ItemTitleText}" />
+                                        <TextBlock Text="{Binding DnsTestText}" Style="{StaticResource CaptionText}" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Button Content="Test DNS speed" Style="{StaticResource GlassButton}" HorizontalAlignment="Right"
+                                            VerticalAlignment="Center" Command="{Binding DnsTestCommand}" />
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding DnsResults}" Margin="0,8,0,0" Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,6">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="190" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="150" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Label}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding Server}" Style="{StaticResource CaptionText}" FontSize="11.5" />
+                                                </StackPanel>
+                                                <ProgressBar Grid.Column="1" Style="{StaticResource ThinProgress}" VerticalAlignment="Center" Margin="12,0"
+                                                             Maximum="1" Value="{Binding BarFraction, Mode=OneWay}" />
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                    <Border Style="{StaticResource AccentPill}" Margin="0,0,8,0"
+                                                            Visibility="{Binding IsFastest, Converter={StaticResource BoolToVisibility}}">
+                                                        <TextBlock Text="Fastest" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding TimeText}" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Adapter power -->
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0"
+                        Visibility="{Binding HasPowerRows, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                        <TextBlock Text="Adapter power saving" Style="{StaticResource SectionTitleText}" />
+                        <TextBlock Style="{StaticResource CaptionText}" Margin="0,4,0,8" TextWrapping="Wrap"
+                                   Text="Only worth changing if your connection drops or is slow to come back after the PC has been idle. These don't lower ping." />
+                        <ItemsControl ItemsSource="{Binding PowerRows}" Focusable="False" />
+                    </StackPanel>
+                </Border>
+
+                <!-- TCP settings (read-only) -->
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="TCP/IP settings" Style="{StaticResource SectionTitleText}" />
+                        <TextBlock Text="{Binding TcpSummary}" Style="{StaticResource CaptionText}" Margin="0,4,0,8" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding TcpChecks}" Focusable="False" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Adapters -->
+                <ItemsControl ItemsSource="{Binding Adapters}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource SectionTitleText}" />
+                                        <Border Style="{StaticResource AccentPill}">
+                                            <TextBlock Text="{Binding Kind}" />
+                                        </Border>
+                                    </StackPanel>
+                                    <ItemsControl ItemsSource="{Binding Rows}" Margin="0,10,0,0" Focusable="False">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,5">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="130" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Label}" Style="{StaticResource CaptionText}" FontSize="13" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="13" TextWrapping="Wrap"
+                                                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Tips -->
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Tips" Style="{StaticResource SectionTitleText}" />
+                        <ItemsControl ItemsSource="{Binding Tips}" Margin="0,8,0,0" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" Margin="0,5">
+                                        <Ellipse Width="5" Height="5" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Top" Margin="0,7,12,0" />
+                                        <TextBlock Text="{Binding}" Style="{StaticResource BodyText}" MaxWidth="820" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Grid Margin="0,14,0,0">
+                            <TextBlock Text="Clear the DNS cache if a site or game server can't be reached after it moved."
+                                       Style="{StaticResource CaptionText}" VerticalAlignment="Center" Margin="0,0,140,0" />
+                            <Button Content="Clear DNS cache" Style="{StaticResource GlassButton}" HorizontalAlignment="Right"
+                                    Command="{Binding FlushDnsCommand}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+            </ContentControl>
+
+            <!-- ============================================================ Maintenance -->
+            <ContentControl Visibility="{Binding IsMaintenanceTab, Converter={StaticResource BoolToVisibility}}" Focusable="False">
+            <StackPanel DataContext="{Binding Maintenance}">
+
+                <!-- Repair Windows -->
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Repair Windows" Style="{StaticResource SectionTitleText}" />
+                                    <Border Style="{StaticResource WarningPill}">
+                                        <TextBlock Text="Admin" />
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Style="{StaticResource CaptionText}" Margin="0,4,0,0" TextWrapping="Wrap"
+                                           Text="Microsoft's own repair tools. Useful when Windows, updates or games crash for no clear reason. They don't speed up a healthy PC." />
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="Restart as admin" Style="{StaticResource GhostButton}" VerticalAlignment="Center"
+                                    Margin="16,0,0,0" Command="{Binding RestartAsAdminCommand}"
+                                    Visibility="{Binding IsElevated, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Repairs}" Margin="0,10,0,0" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,1,0,0" Padding="0,14">
+                                        <StackPanel>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Title}" Style="{StaticResource ItemTitleText}" FontSize="13.5" />
+                                                    <TextBlock Text="{Binding Description}" Style="{StaticResource CaptionText}" Margin="0,3,0,0"
+                                                               TextWrapping="Wrap" MaxWidth="660" HorizontalAlignment="Left" />
+                                                    <TextBlock Style="{StaticResource CaptionText}" Margin="0,3,0,0" FontSize="11.5">
+                                                        <Run Text="{Binding Duration, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding Command, Mode=OneWay}" FontFamily="Consolas" />
+                                                    </TextBlock>
+                                                </StackPanel>
+                                                <Button Grid.Column="1" Content="Run" Style="{StaticResource GlassButton}" MinWidth="96" Margin="16,0,0,0"
+                                                        VerticalAlignment="Center" Command="{Binding RunCommand}" />
+                                            </Grid>
+                                            <StackPanel Margin="0,12,0,0" Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}">
+                                                <ProgressBar Style="{StaticResource ThinProgress}" Value="{Binding Percent, Mode=OneWay}" Maximum="100" />
+                                                <TextBlock Text="{Binding Status}" Style="{StaticResource CaptionText}" Margin="0,6,0,0"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <Border x:Name="ResultBox" CornerRadius="12" Padding="12,9" Margin="0,12,0,0"
+                                                    Background="{DynamicResource HoverBrush}"
+                                                    Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock x:Name="ResultText" Text="{Binding Result}" FontSize="12.5" TextWrapping="Wrap"
+                                                               Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                    <Button Grid.Column="1" Content="View log" Style="{StaticResource LinkButton}" Margin="12,0,0,0"
+                                                            VerticalAlignment="Center" Command="{Binding OpenLogCommand}"
+                                                            Visibility="{Binding HasLog, Converter={StaticResource BoolToVisibility}}" />
+                                                </Grid>
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsGood}" Value="True">
+                                            <Setter TargetName="ResultBox" Property="Background" Value="{DynamicResource SuccessSoftBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsProblem}" Value="True">
+                                            <Setter TargetName="ResultBox" Property="Background" Value="{DynamicResource WarningSoftBrush}" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Drivers -->
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Drivers" Style="{StaticResource SectionTitleText}" />
+                        <TextBlock Style="{StaticResource CaptionText}" Margin="0,4,0,0" TextWrapping="Wrap"
+                                   Text="Installed versions for the parts that matter most in games. AERIX never installs drivers: get them from Windows Update or the maker's own site, not from driver-updater apps." />
+                        <TextBlock Text="{Binding DriverStatus}" Style="{StaticResource CaptionText}" Margin="0,10,0,0"
+                                   Visibility="{Binding DriverStatus, Converter={StaticResource NullToVisibility}}" />
+                        <ItemsControl ItemsSource="{Binding Drivers}" Margin="0,8,0,0" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,1,0,0" Padding="0,11">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="86" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Style="{StaticResource AccentPill}" Margin="0,1,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
+                                                <TextBlock Text="{Binding Category}" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Name}" Style="{StaticResource ItemTitleText}" FontSize="13.5" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Detail}" Style="{StaticResource CaptionText}" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <Border Grid.Column="2" Style="{StaticResource WarningPill}" VerticalAlignment="Top" Margin="12,1,0,0"
+                                                    ToolTip="Older drivers aren't automatically a problem. Check Windows Update or the maker's site if you have issues."
+                                                    Visibility="{Binding IsOld, Converter={StaticResource BoolToVisibility}}">
+                                                <TextBlock Text="Older" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <WrapPanel Margin="0,10,0,0">
+                            <Button Content="{Binding GpuPageText}" Style="{StaticResource GlassButton}" Margin="0,0,10,0"
+                                    Command="{Binding OpenGpuPageCommand}"
+                                    Visibility="{Binding HasGpuPage, Converter={StaticResource BoolToVisibility}}" />
+                            <Button Content="Optional driver updates" Style="{StaticResource GlassButton}" Margin="0,0,10,0"
+                                    Command="{Binding OpenOptionalUpdatesCommand}" />
+                            <Button Content="Device Manager" Style="{StaticResource GhostButton}" Command="{Binding OpenDeviceManagerCommand}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Disk health -->
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Disk health" Style="{StaticResource SectionTitleText}" />
+                                <TextBlock Text="As reported by Windows and the disks themselves." Style="{StaticResource CaptionText}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="Disks &amp; volumes" Style="{StaticResource GhostButton}" VerticalAlignment="Center"
+                                    Command="{Binding OpenDisksSettingsCommand}" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Disks}" Margin="0,8,0,0" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,1,0,0" Padding="0,12">
+                                        <StackPanel>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}" Style="{StaticResource ItemTitleText}" FontSize="13.5" />
+                                                    <TextBlock Text="{Binding Kind}" Style="{StaticResource CaptionText}" Margin="0,3,0,0" />
+                                                    <TextBlock Text="{Binding Reliability}" Style="{StaticResource CaptionText}" Margin="0,3,0,0"
+                                                               Visibility="{Binding Reliability, Converter={StaticResource NullToVisibility}}" />
+                                                </StackPanel>
+                                                <Border x:Name="HealthPill" Grid.Column="1" Style="{StaticResource Pill}" VerticalAlignment="Top">
+                                                    <TextBlock Text="{Binding HealthText}" />
+                                                </Border>
+                                            </Grid>
+                                            <TextBlock Text="{Binding Advice}" FontSize="12.5" TextWrapping="Wrap" Margin="0,8,0,0"
+                                                       Foreground="{DynamicResource WarningBrush}"
+                                                       Visibility="{Binding Advice, Converter={StaticResource NullToVisibility}}" />
+                                        </StackPanel>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsHealthy}" Value="True">
+                                            <Setter TargetName="HealthPill" Property="Background" Value="{DynamicResource SuccessSoftBrush}" />
+                                            <Setter TargetName="HealthPill" Property="TextElement.Foreground" Value="{DynamicResource SuccessBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsProblem}" Value="True">
+                                            <Setter TargetName="HealthPill" Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+                                            <Setter TargetName="HealthPill" Property="TextElement.Foreground" Value="{DynamicResource DangerBrush}" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding DiskStatus}" Style="{StaticResource CaptionText}" Margin="0,6,0,0" TextWrapping="Wrap"
+                                   Visibility="{Binding DiskStatus, Converter={StaticResource NullToVisibility}}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Registry backup -->
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Registry backup" Style="{StaticResource SectionTitleText}" />
+                            <TextBlock Style="{StaticResource CaptionText}" Margin="0,4,0,0" TextWrapping="Wrap"
+                                       Text="Saves every registry key AERIX reads or changes as standard .reg files, using Windows' own reg.exe. AERIX never imports them: double-clicking a file merges its saved values back in. For single settings, Restore is the safer way back." />
+                            <TextBlock Text="{Binding RegistryBackupText}" Style="{StaticResource CaptionText}" Margin="0,6,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0,0,0">
+                            <Button Content="Open folder" Style="{StaticResource GhostButton}" Command="{Binding OpenRegistryBackupsCommand}" />
+                            <Button Content="Back up now" Style="{StaticResource GlassButton}" Command="{Binding ExportRegistryCommand}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Restore everything -->
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Restore defaults" Style="{StaticResource SectionTitleText}" />
+                            <TextBlock Text="{Binding RestoreSummary}" Style="{StaticResource CaptionText}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Restore everything…" Style="{StaticResource GlassButton}" Margin="20,0,0,0"
+                                VerticalAlignment="Center" Command="{Binding RestoreEverythingCommand}" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+            </ContentControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

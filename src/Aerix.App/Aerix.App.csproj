@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Aerix.App
+    WPF user interface: views, view models, theme and reusable controls.
+    All system logic lives in Aerix.Core.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>AERIX</AssemblyName>
+    <RootNamespace>Aerix.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.1.0</Version>
+    <Product>AERIX</Product>
+    <Description>Free, lightweight and reversible Windows gaming optimizer.</Description>
+    <!-- Smaller, faster-starting builds -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <TieredPGO>true</TieredPGO>
+    <ApplicationIcon>Assets\aerix.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Aerix.Core\Aerix.Core.csproj" />
+    <Resource Include="Assets\logo.png" />
+    <Resource Include="Assets\logo-dark.png" />
+    <Resource Include="Assets\aerix.ico" />
+    <Resource Include="Assets\background.jpg" />
+    <Resource Include="Assets\background-dark.jpg" />
+  </ItemGroup>
+
+</Project>

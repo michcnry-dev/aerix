@@ -1,0 +1,370 @@
+<UserControl x:Class="Aerix.App.Views.Pages.GamingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Aerix.App.ViewModels">
+
+    <UserControl.Resources>
+        <!-- Small stat used in the live card -->
+        <Style x:Key="LiveLabel" TargetType="TextBlock" BasedOn="{StaticResource OverlineText}" />
+        <Style x:Key="LiveValue" TargetType="TextBlock" BasedOn="{StaticResource ItemTitleText}">
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="Margin" Value="0,3,0,0" />
+        </Style>
+
+        <!-- The NVIDIA tab -->
+        <DataTemplate DataType="{x:Type vm:NvidiaViewModel}">
+            <StackPanel>
+                <!-- Live readings -->
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{Binding GpuName}" Style="{StaticResource SectionTitleText}" />
+                                <TextBlock Text="{Binding DriverText}" Style="{StaticResource CaptionText}" Margin="0,4,0,0" TextWrapping="Wrap"
+                                           Visibility="{Binding DriverText, Converter={StaticResource NullToVisibility}}" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="Driver details" Style="{StaticResource GhostButton}" VerticalAlignment="Center"
+                                    Command="{Binding OpenDriverDetailsCommand}" />
+                        </Grid>
+                        <UniformGrid Columns="6" Margin="0,16,0,0">
+                            <StackPanel ToolTip="How busy the graphics card is overall, from NVIDIA's driver.">
+                                <TextBlock Text="USE" Style="{StaticResource LiveLabel}" />
+                                <TextBlock Text="{Binding UsageText}" Style="{StaticResource LiveValue}" />
+                            </StackPanel>
+                            <StackPanel ToolTip="GPU core temperature. NVIDIA cards slow themselves down to stay safe if they get too hot.">
+                                <TextBlock Text="TEMPERATURE" Style="{StaticResource LiveLabel}" />
+                                <TextBlock Text="{Binding TempText}" Style="{StaticResource LiveValue}" />
+                            </StackPanel>
+                            <StackPanel ToolTip="Video memory in use, of the card's total.">
+                                <TextBlock Text="VIDEO MEMORY" Style="{StaticResource LiveLabel}" />
+                                <TextBlock Text="{Binding VramText}" Style="{StaticResource LiveValue}" />
+                            </StackPanel>
+                            <StackPanel ToolTip="Power the card is drawing right now.">
+                                <TextBlock Text="POWER" Style="{StaticResource LiveLabel}" />
+                                <TextBlock Text="{Binding PowerText}" Style="{StaticResource LiveValue}" />
+                            </StackPanel>
+                            <StackPanel ToolTip="Current graphics clock speed. It drops when the card has little to do.">
+                                <TextBlock Text="CLOCK" Style="{StaticResource LiveLabel}" />
+                                <TextBlock Text="{Binding ClockText}" Style="{StaticResource LiveValue}" />
+                            </StackPanel>
+                            <StackPanel ToolTip="Fan speed as a share of its maximum. 0% is normal at idle on many cards.">
+                                <TextBlock Text="FAN" Style="{StaticResource LiveLabel}" />
+                                <TextBlock Text="{Binding FanText}" Style="{StaticResource LiveValue}" />
+                            </StackPanel>
+                        </UniformGrid>
+                        <TextBlock Style="{StaticResource CaptionText}" Margin="0,12,0,0" TextWrapping="Wrap"
+                                   Text="Read-only, from NVIDIA's own monitoring library. Updates every 2 seconds while this tab is open. Per-app graphics use is on Optimization › Processes." />
+                    </StackPanel>
+                </Border>
+
+                <!-- Global driver settings -->
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Driver settings for all games" Style="{StaticResource SectionTitleText}" />
+                        <TextBlock Style="{StaticResource CaptionText}" Margin="0,4,0,10" TextWrapping="Wrap"
+                                   Text="The same settings as NVIDIA Control Panel › Manage 3D settings › Global settings. NVIDIA's defaults suit most players: change one only for a reason it describes." />
+                        <ItemsControl ItemsSource="{Binding GlobalRows}" Focusable="False" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Per-game profiles -->
+                <ItemsControl ItemsSource="{Binding GameGroups}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name, StringFormat={}{0} profile}" Style="{StaticResource SectionTitleText}" />
+                                    <TextBlock Style="{StaticResource CaptionText}" Margin="0,4,0,10" TextWrapping="Wrap"
+                                               Text="Applies only while this game runs, using the profile NVIDIA's driver already has for it. These override the settings for all games." />
+                                    <ItemsControl ItemsSource="{Binding Rows}" Focusable="False" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Preferred GPU -->
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Preferred graphics card" Style="{StaticResource SectionTitleText}" />
+                            <TextBlock Style="{StaticResource CaptionText}" Margin="0,4,0,0" TextWrapping="Wrap"
+                                       Text="On laptops with two graphics chips, Windows decides which one each app uses. Set games to High performance in Windows' graphics settings. Each game tab also checks this for you." />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Graphics settings" Style="{StaticResource GlassButton}" Margin="20,0,0,0"
+                                VerticalAlignment="Center" Command="{Binding OpenGraphicsSettingsCommand}" />
+                    </Grid>
+                </Border>
+
+                <!-- Restore -->
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Restore NVIDIA settings" Style="{StaticResource SectionTitleText}" />
+                            <TextBlock Text="{Binding RestoreSummary}" Style="{StaticResource CaptionText}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Restore…" Style="{StaticResource GlassButton}" Margin="20,0,0,0"
+                                VerticalAlignment="Center" Command="{Binding RestoreDefaultsCommand}" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- A game tab -->
+        <DataTemplate DataType="{x:Type vm:GameTabViewModel}">
+            <StackPanel>
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0" Padding="20,14"
+                        Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Style="{StaticResource BodyText}" Foreground="{DynamicResource WarningBrush}"
+                               Text="{Binding Name, StringFormat={}{0} is running. Close it before changing its settings; the check below shows the last saved values.}" />
+                </Border>
+
+                <!-- Live while playing -->
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="While you play" Style="{StaticResource SectionTitleText}" />
+                        <TextBlock Text="{Binding LiveCaption}" Style="{StaticResource CaptionText}" Margin="0,4,0,0" TextWrapping="Wrap" />
+
+                        <UniformGrid Columns="6" Margin="0,16,0,0" Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel ToolTip="Share of your whole processor the game is using.">
+                                <TextBlock Text="CPU" Style="{StaticResource LiveLabel}" />
+                                <TextBlock Text="{Binding CpuText}" Style="{StaticResource LiveValue}" />
+                            </StackPanel>
+                            <StackPanel ToolTip="How busy the graphics card's 3D engine is with this game. Near 100% means the graphics card is the limit.">
+                                <TextBlock Text="GRAPHICS" Style="{StaticResource LiveLabel}" />
+                                <TextBlock Text="{Binding GpuText}" Style="{StaticResource LiveValue}" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="MEMORY" Style="{StaticResource LiveLabel}" />
+                                <TextBlock Text="{Binding MemoryText}" Style="{StaticResource LiveValue}" />
+                            </StackPanel>
+                            <StackPanel ToolTip="Ping to 1.1.1.1. Your ping to the game server is shown in the game itself.">
+                                <TextBlock Text="PING" Style="{StaticResource LiveLabel}" />
+                                <TextBlock Text="{Binding PingText}" Style="{StaticResource LiveValue}" />
+                            </StackPanel>
+                            <StackPanel ToolTip="How much the ping changes between samples. Lower is steadier.">
+                                <TextBlock Text="JITTER" Style="{StaticResource LiveLabel}" />
+                                <TextBlock Text="{Binding JitterText}" Style="{StaticResource LiveValue}" />
+                            </StackPanel>
+                            <StackPanel ToolTip="Pings with no reply in the last minute.">
+                                <TextBlock Text="LOSS" Style="{StaticResource LiveLabel}" />
+                                <TextBlock Text="{Binding LossText}" Style="{StaticResource LiveValue}" />
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <StackPanel Margin="0,14,0,0" Visibility="{Binding HasOtherApps, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="Also using resources" Style="{StaticResource ItemTitleText}" />
+                            <TextBlock Text="Closing apps you don't need frees CPU and memory for the game. AERIX never closes them for you."
+                                       Style="{StaticResource CaptionText}" Margin="0,2,0,4" TextWrapping="Wrap" />
+                            <ItemsControl ItemsSource="{Binding OtherApps}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,4">
+                                            <TextBlock Text="{Binding Name}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,0,180,0" />
+                                            <TextBlock Text="{Binding Detail}" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <Border BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,1,0,0" Margin="0,14,0,0" Padding="0,12,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE946;" Style="{StaticResource IconText}" FontSize="13" Foreground="{DynamicResource AccentTextBrush}"
+                                           VerticalAlignment="Top" Margin="0,2,10,0" />
+                                <TextBlock Style="{StaticResource CaptionText}" TextWrapping="Wrap" MaxWidth="820">
+                                    <Run Text="FPS and frame times:" FontWeight="SemiBold" />
+                                    <Run Text="{Binding FpsCounterHint, Mode=OneWay}" />
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Presets -->
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0"
+                        Visibility="{Binding HasPresets, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock Text="Presets" Style="{StaticResource SectionTitleText}" VerticalAlignment="Center" />
+                            <ListBox Style="{StaticResource Segmented}" HorizontalAlignment="Right" ItemsSource="{Binding PresetNames}"
+                                     SelectedItem="{Binding SelectedPresetName}" AutomationProperties.Name="Preset" />
+                        </Grid>
+                        <TextBlock Text="{Binding PresetDescription}" Style="{StaticResource BodyText}" Margin="0,12,0,0" TextWrapping="Wrap" />
+                        <Grid Margin="0,12,0,0" Visibility="{Binding PresetCanApply, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="{Binding PresetMatchText}" Style="{StaticResource CaptionText}" VerticalAlignment="Center" Margin="0,0,150,0" TextWrapping="Wrap" />
+                            <Button Content="Apply preset" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" MinWidth="120"
+                                    Command="{Binding ApplyPresetCommand}" />
+                        </Grid>
+                        <TextBlock Style="{StaticResource CaptionText}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                   Visibility="{Binding PresetIsGuide, Converter={StaticResource BoolToVisibility}}"
+                                   Text="AERIX can't change these settings for you. The check and guide below use this preset as the target, so you can set them in the game's menu." />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0"
+                        Visibility="{Binding HasRows, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                        <TextBlock Text="Optimize" Style="{StaticResource SectionTitleText}" />
+                        <TextBlock Text="Changed in the game's own settings file, backed up first, undo any time."
+                                   Style="{StaticResource CaptionText}" Margin="0,4,0,10" />
+                        <ItemsControl ItemsSource="{Binding Rows}" Focusable="False" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Settings check" Style="{StaticResource SectionTitleText}" />
+                        <TextBlock Text="{Binding Summary}" Style="{StaticResource CaptionText}" Margin="0,4,0,10" />
+                        <ItemsControl ItemsSource="{Binding Checks}" Focusable="False" />
+                    </StackPanel>
+                </Border>
+
+                <!-- In-game guide (settings AERIX can't read) -->
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0"
+                        Visibility="{Binding HasGuide, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                        <TextBlock Text="Also set in the game" Style="{StaticResource SectionTitleText}" />
+                        <TextBlock Style="{StaticResource CaptionText}" Margin="0,4,0,8" TextWrapping="Wrap"
+                                   Text="The game doesn't save these where AERIX can read them reliably, so here is what the preset uses." />
+                        <ItemsControl ItemsSource="{Binding GuideItems}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,1,0,0" Padding="0,9" ToolTip="{Binding WhereToChange}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="220" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Title}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Top" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Why}" Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="12,0" />
+                                            <Border Grid.Column="2" Style="{StaticResource AccentPill}" VerticalAlignment="Top">
+                                                <TextBlock Text="{Binding Recommended}" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Windows settings that matter for this game -->
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Name, StringFormat={}Your PC for {0}}" Style="{StaticResource SectionTitleText}" />
+                        <TextBlock Text="Windows settings that affect this game. AERIX reads them; the links open the page that changes them."
+                                   Style="{StaticResource CaptionText}" Margin="0,4,0,10" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding SystemChecks}" Focusable="False" />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="{Binding Approach}" Style="{StaticResource CaptionText}" Margin="4,14,4,0" TextWrapping="Wrap" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="40,6,40,40" MaxWidth="980">
+            <TextBlock Text="Gaming" Style="{StaticResource PageTitleText}" />
+            <TextBlock Text="Settings that matter while you play. Each one is explained and can be undone."
+                       Style="{StaticResource PageSubtitleText}" />
+
+            <ListBox Style="{StaticResource Segmented}" Margin="0,22,0,0" ItemsSource="{Binding Tabs}"
+                     SelectedItem="{Binding SelectedTab}" AutomationProperties.Name="Section"
+                     Visibility="{Binding HasTabs, Converter={StaticResource BoolToVisibility}}" />
+
+            <!-- ============================================================ NVIDIA tab -->
+            <ContentControl Content="{Binding SelectedNvidia}" Focusable="False" />
+
+            <!-- ============================================================ Game tab -->
+            <ContentControl Content="{Binding SelectedGame}" Focusable="False" />
+
+            <!-- ============================================================ Windows tab -->
+            <StackPanel Visibility="{Binding IsWindowsTab, Converter={StaticResource BoolToVisibility}}">
+
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Worth changing on this PC" Style="{StaticResource SectionTitleText}" />
+                        <TextBlock Style="{StaticResource CaptionText}" Margin="0,4,0,6"
+                                   Text="AERIX checked your PC. Only things that would actually help appear here." />
+                        <ItemsControl ItemsSource="{Binding SuggestedRows}" Focusable="False" />
+                        <ItemsControl ItemsSource="{Binding WindowsChecks}" Focusable="False" />
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0"
+                                    Visibility="{Binding NoSuggestions, Converter={StaticResource BoolToVisibility}}">
+                            <Border Width="24" Height="24" CornerRadius="12" Background="{DynamicResource AccentSoftBrush}">
+                                <TextBlock Text="&#xE73E;" Style="{StaticResource IconText}" FontSize="11" HorizontalAlignment="Center"
+                                           Foreground="{DynamicResource AccentTextBrush}" />
+                            </Border>
+                            <TextBlock Text="Nothing to fix. Refresh rate, Game Mode, background recording and GPU scheduling are all set well."
+                                       Style="{StaticResource BodyText}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0" Padding="20,14"
+                        Visibility="{Binding ShowAdminHint, Converter={StaticResource BoolToVisibility}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource BodyText}" VerticalAlignment="Center"
+                                   Text="Settings marked Admin apply to every user on this PC and need administrator rights." />
+                        <Button Grid.Column="1" Content="Restart as administrator" Style="{StaticResource LinkButton}"
+                                Margin="16,0,0,0" VerticalAlignment="Center" Command="{Binding RestartAsAdminCommand}" />
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Recommended" Style="{StaticResource SectionTitleText}" />
+                        <TextBlock Text="Stops Windows pop-ups that can pull you out of a fullscreen game."
+                                   Style="{StaticResource CaptionText}" Margin="0,4,0,10" />
+                        <ItemsControl ItemsSource="{Binding Recommended}" Focusable="False" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Optional" Style="{StaticResource SectionTitleText}" />
+                        <TextBlock Text="Useful for some players, a matter of taste for others." Style="{StaticResource CaptionText}" Margin="0,4,0,10" />
+                        <ItemsControl ItemsSource="{Binding Optional}" Focusable="False" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0"
+                        Visibility="{Binding PowerPlan, Converter={StaticResource NullToVisibility}}">
+                    <StackPanel>
+                        <TextBlock Text="Power" Style="{StaticResource SectionTitleText}" />
+                        <TextBlock Style="{StaticResource CaptionText}" Margin="0,4,0,10"
+                                   Text="High performance keeps the processor ready at full speed, which uses more power. On a laptop, Balanced is usually the better choice on battery." />
+                        <ContentControl Content="{Binding PowerPlan}" Focusable="False" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource GlassCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="In Windows Settings" Style="{StaticResource SectionTitleText}" />
+                        <TextBlock Text="Game Mode, game capture and graphics options are best managed by Windows itself. These open the right page."
+                                   Style="{StaticResource CaptionText}" Margin="0,4,0,8" />
+                        <ItemsControl ItemsSource="{Binding Shortcuts}" Focusable="False" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

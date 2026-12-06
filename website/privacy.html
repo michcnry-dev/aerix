@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy · AERIX</title>
+  <meta name="description" content="AERIX has no accounts, ads or analytics. Here is exactly what it stores and which network requests it makes.">
+  <meta name="theme-color" content="#061418">
+  <link rel="icon" href="assets/favicon.ico">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="assets/logo.png" alt="">AERIX</a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="index.html#features">Features</a>
+      <a href="index.html#promises">Our rules</a>
+      <a href="index.html#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-primary btn-small" href="index.html#download">Download</a>
+  </div>
+</header>
+
+<main class="wrap doc">
+  <div class="overline">Privacy</div>
+  <h1>AERIX doesn't collect your data</h1>
+  <p class="updated">Last updated 6 December 2026 · applies to AERIX 0.1</p>
+
+  <p>AERIX has no accounts, no ads and no analytics. It doesn't send information about you or your PC anywhere.
+     This page lists everything it stores and every network request it makes, so you can check for yourself.</p>
+
+  <h2>What AERIX stores, and where</h2>
+  <p>Everything stays on your PC, in <code>%LocalAppData%\Aerix</code>:</p>
+  <table>
+    <tr><th>File</th><th>What it holds</th></tr>
+    <tr><td><code>settings.json</code></td><td>Your AERIX preferences, such as accent colour, animations and refresh rate.</td></tr>
+    <tr><td><code>backups.json</code></td><td>The original value of each setting AERIX changed, so it can be put back, plus a history of changes.</td></tr>
+    <tr><td><code>logs\</code></td><td>A diagnostic log of what AERIX did, kept on your PC to help find problems.</td></tr>
+    <tr><td><code>RegistryBackups\</code></td><td>Registry backups, only if you create them in Maintenance.</td></tr>
+  </table>
+  <p>Uninstalling AERIX keeps this folder, because the backups are needed to undo changes. You can delete it yourself at any time.</p>
+
+  <h2>Network requests</h2>
+  <p>AERIX doesn't check for updates or contact any server of its own. It only uses the network while you use these tools:</p>
+  <table>
+    <tr><th>When</th><th>What is sent</th><th>To</th></tr>
+    <tr><td>Network tab live monitor, and a game tab while it's open</td><td>Standard ping packets, to measure ping, jitter and packet loss</td><td>1.1.1.1 (Cloudflare), or your own router if you choose it</td></tr>
+    <tr><td>DNS speed test, when you start it</td><td>A few DNS lookups for a test name</td><td>Cloudflare, Google and Quad9 public DNS</td></tr>
+    <tr><td>Network tab name lookup test, when you start it</td><td>One DNS lookup for the name you type</td><td>Your current DNS server</td></tr>
+  </table>
+  <p>Buttons such as "NVIDIA drivers" or "Windows Settings" open a page in your browser or in Windows. AERIX itself sends nothing there.</p>
+
+  <h2>This website</h2>
+  <p>This site has no cookies, analytics or third-party scripts and loads no external fonts. The hosting provider may keep standard server logs, such as IP addresses, to run the site.</p>
+
+  <h2>Changes</h2>
+  <p>If a future version of AERIX adds anything that uses the network, such as an update check, this page will say so before that version is released.</p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 AERIX · Free Windows gaming optimizer</span>
+    <div class="links">
+      <a href="index.html">Home</a>
+      <a href="index.html#download">Download</a>
+      <a href="https://github.com/michcnry-dev/aerix">GitHub</a>
+    </div>
+    <p class="disclaimer">AERIX is an independent project and is not affiliated with or endorsed by Microsoft, NVIDIA, Roblox Corporation or Riot Games. Windows, NVIDIA, Roblox and VALORANT are trademarks of their respective owners.</p>
+  </div>
+</footer>
+
+</body>
+</html>

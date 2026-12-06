@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+
+# Build output and local-only folders
+dist/
+website/downloads/
+backups/
+design/
+.claude/
+*.log
