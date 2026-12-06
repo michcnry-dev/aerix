@@ -89,8 +89,8 @@ public sealed class SettingsViewModel : PageViewModel
         : HasValidKey && !_services.ProInstalled ? "Your license is active. Download the AERIX Pro add-on from your Gumroad library, run it, then restart AERIX."
         : HasValidKey ? "Your license is active. AERIX needs to restart to load the Pro features."
         : License.State.Problem is { } problem ? $"Your license stopped working: {problem}"
-        : IsOnSale ? "A one-time upgrade that adds extra themes, more games and more. Everything in the free version stays free."
-        : "An optional one-time upgrade with extra themes, more games, history and advanced settings. Everything in the free version stays free.";
+        : IsOnSale ? "A one-time upgrade that adds the Performance Lab (benchmarks and FPS analysis), more games, advanced settings and more. Everything in the free version stays free."
+        : "An optional one-time upgrade: the Performance Lab (benchmarks and FPS analysis), more games, advanced settings, history and extra themes. Everything in the free version stays free.";
 
     public bool ShowKeyEntry => IsOnSale && !HasValidKey;
     public bool ShowRestart => HasValidKey && !IsPro && _services.ProInstalled;

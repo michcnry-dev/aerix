@@ -5,7 +5,7 @@
 ; The person can still choose "Install for all users" in the first screen, which then asks for admin.
 
 #define AppName "AERIX"
-#define AppVersion "0.1.0"
+#define AppVersion "0.2.0"
 #define AppExe "AERIX.exe"
 
 [Setup]

@@ -3,7 +3,7 @@
 A free, open-source gaming optimizer for Windows 10 and 11. AERIX shows what each setting does,
 backs up the original before changing it, and lets you undo any change with one click.
 
-**[Website](https://michcnry-dev.github.io/aerix/) · [Download](https://github.com/michcnry-dev/aerix/releases/latest) · Version 0.1.0**
+**[Website](https://michcnry-dev.github.io/aerix/) · [Download](https://github.com/michcnry-dev/aerix/releases/latest) · Version 0.2.0**
 
 ![AERIX home screen](website/assets/shot-home.jpg)
 

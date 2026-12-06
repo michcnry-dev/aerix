@@ -15,7 +15,7 @@
     <AssemblyName>AERIX</AssemblyName>
     <RootNamespace>Aerix.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Product>AERIX</Product>
     <Description>Free, lightweight and reversible Windows gaming optimizer.</Description>
     <!-- Smaller, faster-starting builds -->
