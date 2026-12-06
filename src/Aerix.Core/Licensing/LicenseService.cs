@@ -12,9 +12,12 @@ public static class ProStore
     /// Gumroad product id (seller dashboard › product › Content tab › license key block).
     /// Not a secret: Gumroad's verify endpoint only needs this and the buyer's key.
     /// </summary>
-    public const string GumroadProductId = "";
+    public const string GumroadProductId = "8IUqyFX1MzZ1ATSqfoUj3g==";
 
-    /// <summary>Public product page, e.g. https://name.gumroad.com/l/aerix-pro.</summary>
+    /// <summary>
+    /// Public product page, e.g. https://name.gumroad.com/l/aerix-pro. Left empty until the product is
+    /// published: while it's empty AERIX says "coming soon" and shows no Buy button or key box.
+    /// </summary>
     public const string BuyUrl = "";
 
     public static bool IsOnSale => GumroadProductId.Length > 0 && BuyUrl.Length > 0;
