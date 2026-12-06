@@ -11,6 +11,10 @@ public abstract class PageViewModel : ObservableObject
     /// <summary>Segoe Fluent Icons glyph for the sidebar.</summary>
     public abstract string Glyph { get; }
 
+    /// <summary>Small heading shown above this page in the sidebar (e.g. "PRO" above the AERIX Pro pages).</summary>
+    public string? SectionTitle { get; init; }
+    public bool HasSectionTitle => SectionTitle != null;
+
     /// <summary>Called when the page becomes visible (start timers, refresh state).</summary>
     public virtual void OnNavigatedTo() { }
 

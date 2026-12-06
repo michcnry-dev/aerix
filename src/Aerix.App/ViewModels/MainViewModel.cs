@@ -23,7 +23,13 @@ public sealed class MainViewModel : ObservableObject, INavigator
         {
             try
             {
-                foreach (var page in services.ProModule!.Pages) Pages.Add(new ProPageViewModel(page));
+                // Grouped under a "PRO" heading in the sidebar.
+                var first = true;
+                foreach (var page in services.ProModule!.Pages)
+                {
+                    Pages.Add(new ProPageViewModel(page, first ? "PRO" : null));
+                    first = false;
+                }
             }
             catch (Exception ex) { Aerix.Core.Logging.Log.Warning("Could not add the AERIX Pro pages.", ex); }
         }
@@ -59,11 +65,12 @@ public sealed class MainViewModel : ObservableObject, INavigator
     /// <summary>Opens the page whose title starts with <paramref name="title"/> (used by --page).</summary>
     public void NavigateTo(string title)
     {
-        var page = Pages.FirstOrDefault(p => p.Title.StartsWith(title, StringComparison.OrdinalIgnoreCase));
+        var page = Pages.FirstOrDefault(p => p.Title.Equals(title, StringComparison.OrdinalIgnoreCase))
+                   ?? Pages.FirstOrDefault(p => p.Title.StartsWith(title, StringComparison.OrdinalIgnoreCase));
         if (page != null) CurrentPage = page;
     }
 
-public void Open(string target)
+    public void Open(string target)
     {
         var parts = target.Split(':', 2);
         NavigateTo(parts[0]);

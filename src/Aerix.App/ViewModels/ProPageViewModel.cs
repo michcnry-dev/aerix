@@ -9,7 +9,11 @@ public sealed class ProPageViewModel : PageViewModel
     private readonly ProPage _page;
     private object? _view;
 
-    public ProPageViewModel(ProPage page) => _page = page;
+    public ProPageViewModel(ProPage page, string? sectionTitle = null)
+    {
+        _page = page;
+        SectionTitle = sectionTitle;
+    }
 
     public override string Title => _page.Title;
     public override string Glyph => _page.Glyph;
