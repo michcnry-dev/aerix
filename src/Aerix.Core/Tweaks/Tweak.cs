@@ -7,7 +7,10 @@ public enum RiskLevel
     Low,
     /// <summary>Affects a Windows feature for all users or disables functionality someone may rely on.</summary>
     Medium,
-    /// <summary>Could affect stability or security. The app ships no High-risk tweaks; the level exists for completeness.</summary>
+    /// <summary>
+    /// Could cause heat, instability or slower performance if misused. The free app ships none; AERIX Pro's Advanced tab
+    /// has a few, each explained and confirmed with a warning. Nothing that weakens security is ever offered.
+    /// </summary>
     High
 }
 

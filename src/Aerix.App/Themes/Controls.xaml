@@ -100,6 +100,10 @@
         <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}" />
         <Setter Property="TextElement.Foreground" Value="{DynamicResource WarningBrush}" />
     </Style>
+    <Style x:Key="DangerPill" TargetType="Border" BasedOn="{StaticResource Pill}">
+        <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource DangerBrush}" />
+    </Style>
 
     <!-- ============================================================ Buttons -->
     <Style x:Key="ButtonBase" TargetType="Button">

@@ -36,6 +36,7 @@ public sealed class TweakRowViewModel : ObservableObject
     public string Summary => Tweak.Summary;
     public bool IsRecommended => Tweak.IsRecommended;
     public bool RequiresAdmin => Tweak.RequiresAdmin;
+    public bool IsHighRisk => Tweak.Risk == RiskLevel.High;
     public bool IsToggle => Tweak.RecommendedOptionId != null;
     public bool IsChoice => !IsToggle;
     /// <summary>Choices, re-read on refresh (power plans can be added or removed in Windows).</summary>

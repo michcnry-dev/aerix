@@ -56,6 +56,10 @@
                                             Visibility="{Binding RequiresAdmin, Converter={StaticResource BoolToVisibility}}">
                                         <TextBlock Text="Admin" />
                                     </Border>
+                                    <Border Style="{StaticResource DangerPill}"
+                                            Visibility="{Binding IsHighRisk, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock Text="High risk" />
+                                    </Border>
                                 </WrapPanel>
                                 <TextBlock Text="{Binding Summary}" Style="{StaticResource CaptionText}" FontSize="12.5" Margin="0,4,0,0" />
                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0"
