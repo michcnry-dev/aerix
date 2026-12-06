@@ -17,8 +17,17 @@ public sealed class MainViewModel : ObservableObject, INavigator
             new HomeViewModel(services),
             new GamingViewModel(services),
             new OptimizationViewModel(services),
-            new SettingsViewModel(services),
         };
+        // AERIX Pro pages go before Settings.
+        if (services.IsPro)
+        {
+            try
+            {
+                foreach (var page in services.ProModule!.Pages) Pages.Add(new ProPageViewModel(page));
+            }
+            catch (Exception ex) { Aerix.Core.Logging.Log.Warning("Could not add the AERIX Pro pages.", ex); }
+        }
+        Pages.Add(new SettingsViewModel(services));
         CurrentPage = Pages[0];
         services.Navigator = this;
         ElevationText = services.IsElevated ? "Running as administrator" : "Running as standard user";

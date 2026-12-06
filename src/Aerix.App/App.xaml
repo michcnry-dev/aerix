@@ -26,6 +26,9 @@
             <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
                 <pages:SettingsView />
             </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ProPageViewModel}">
+                <ContentControl Content="{Binding View}" Focusable="False" />
+            </DataTemplate>
 
             <!-- ============================================================ Setting row -->
             <DataTemplate DataType="{x:Type vm:TweakRowViewModel}">

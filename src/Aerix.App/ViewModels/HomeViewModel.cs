@@ -401,6 +401,7 @@ public sealed class HomeViewModel : PageViewModel, IDisposable
             var progress = new Progress<string>(s => ScanStatusText = s);
             var report = await Task.Run(() => _services.Scanner.Scan(hw, progress));
             ShowReport(report);
+            _services.ProHost?.RaiseScanCompleted(report);
         }
         catch (Exception ex)
         {
@@ -624,6 +625,7 @@ public sealed class HomeViewModel : PageViewModel, IDisposable
         await Task.Yield();
 
         CurrentStepText = "Measuring your PC after changes…";
+        int? scoreBefore = _lastScan?.Score, scoreAfter = null;
         try
         {
             var after = await Task.Run(_services.Scanner.TakeSnapshot);
@@ -637,6 +639,8 @@ public sealed class HomeViewModel : PageViewModel, IDisposable
                 var hw = await _services.Hardware;
                 var report = await Task.Run(() => _services.Scanner.Scan(hw));
                 ShowReport(report);
+                scoreAfter = report.Score;
+                _services.ProHost?.RaiseScanCompleted(report);
                 ScoreChangeText = report.Score == old ? $"Performance Score unchanged at {old}." : $"Performance Score {old} → {report.Score}.";
             }
         }
@@ -644,6 +648,7 @@ public sealed class HomeViewModel : PageViewModel, IDisposable
         {
             Log.Warning("The after-measurement failed.", ex);
         }
+        _services.ProHost?.RaiseOptimizeCompleted(new Aerix.Core.Pro.OptimizeRunReport(DateTime.Now, results, scoreBefore, scoreAfter));
 
         var changed = results.Count(r => r.Outcome == StepOutcome.Changed);
         var optimal = results.Count(r => r.Outcome == StepOutcome.AlreadyOptimal);

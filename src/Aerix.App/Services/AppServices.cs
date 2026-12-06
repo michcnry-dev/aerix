@@ -26,6 +26,17 @@ public sealed class AppServices
         // AERIX Pro: the add-on is only loaded with a valid license. Without it, AERIX is exactly the free app.
         License = new Aerix.Core.Licensing.LicenseService();
         if (License.IsActive) ProModule = Aerix.Core.Pro.ProLoader.TryLoad(AppContext.BaseDirectory);
+        if (ProModule != null)
+        {
+            ProHost = new ProHost(this);
+            try { ProModule.Initialize(ProHost); }
+            catch (Exception ex)
+            {
+                Aerix.Core.Logging.Log.Warning("The AERIX Pro add-on failed to start.", ex);
+                ProModule = null;
+                ProHost = null;
+            }
+        }
         ProInstalled = Aerix.Core.Pro.ProLoader.FindAssembly(AppContext.BaseDirectory) != null;
         _ = Task.Run(async () =>
         {
@@ -60,6 +71,9 @@ public sealed class AppServices
 
     /// <summary>The loaded AERIX Pro add-on; null unless it is installed and the license is valid.</summary>
     public Aerix.Core.Pro.IAerixProModule? ProModule { get; }
+
+    /// <summary>Events for the add-on; null when Pro isn't running.</summary>
+    public ProHost? ProHost { get; }
 
     /// <summary>True when the add-on files are on this PC (whether or not a license is present).</summary>
     public bool ProInstalled { get; }
